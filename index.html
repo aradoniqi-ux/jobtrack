@@ -33,6 +33,7 @@
       <button class="pill glass hs" id="xlBtn"><i data-i="xl"></i><span>Excel</span></button>
       <button class="pill glass" id="pasteBtn"><i data-i="paste"></i><span class="hs" data-en="Paste">Ngjit</span></button>
       <button class="pill cta hs" id="newBtn"><i data-i="plus"></i><span data-en="New job">Punë e re</span></button>
+      <button class="pill glass os hf" data-a="find" aria-label="Kërko"><i data-i="srch"></i></button>
       <a class="pill glass os" href="#todo" aria-label="Kujtesat"><i data-i="bell"></i></a>
       <a class="pill glass os" href="#prefs" aria-label="Cilësimet"><i data-i="set"></i></a>
     </header>
@@ -52,18 +53,18 @@
   <div class="dh"><h2 id="dTitle"></h2><button class="round" id="dClose" aria-label="Mbyll"><i data-i="x"></i></button></div>
   <form class="db" id="form" autocomplete="off">
     <p class="hint" id="aiBar" hidden></p>
+    <label class="f"><span data-en="What needs to be done">Çfarë duhet bërë</span><input class="in" id="jTitle"></label>
     <div class="two">
       <label class="f ac"><span data-en="Client">Klienti</span><input class="in" id="jClient" autocomplete="off"><div class="acl" id="acl" hidden></div></label>
       <label class="f"><span data-en="Phone">Telefoni</span><input class="in" id="jPhone" type="tel" autocomplete="off"></label>
     </div>
     <div class="links" id="jLinks"></div>
     <div class="again" id="again" hidden></div>
-    <label class="f"><span data-en="What needs to be done">Çfarë duhet bërë</span><input class="in" id="jTitle"></label>
-    <div class="two one">
-      <label class="f"><span data-en="Quantity / sizes">Sasia / masat</span><input class="in" id="jQty"></label>
-      <label class="f"><span data-en="Deadline">Afati</span><input class="in" id="jDeadline" type="datetime-local"></label>
+    <label class="f"><span data-en="Quantity / sizes">Sasia / masat</span><input class="in" id="jQty"></label>
+    <div class="dl" id="dlBox">
+      <label class="dlh"><span class="tile teal" id="dlTile" data-i="clock"></span><span><b data-en="Has a deadline">Ka afat</b><small id="dlHint"></small></span><span class="sw"><input type="checkbox" id="jHas"></span></label>
+      <div id="dlIn" hidden><input class="in" id="jDeadline" type="datetime-local" aria-label="Afati"><div class="chips" id="dq"></div></div>
     </div>
-    <div class="chips" id="dq"></div>
     <div class="f"><span data-en="Status">Statusi</span><div class="seg" id="jStatus"></div></div>
     <div class="two">
       <div class="f"><span data-en="Priority">Prioriteti</span><div class="seg" id="jPrio"><button type="button" data-k="normal">Normal</button><button type="button" data-k="urgent" data-en="Urgent">Urgjent</button></div></div>

@@ -51,6 +51,11 @@ Google Drive, folder **JobTrack**:
 - `Skedarët`: photos and files you add to jobs.
 - `Kopje rezervë`: a copy from every morning, kept for 30 days. To go back to one: download it, then *Cilësimet → Ktheje nga skedari*.
 
+## Updating to a new version
+
+1. On GitHub: **Add file → Upload files**, drag in everything from the new folder, **Commit changes**. After 1–2 minutes close JobTrack and open it again (twice if it still looks old). Your jobs stay.
+2. If you already did part 1: open the script again, replace all of it with the new `google/Kodi.gs` and press **Ctrl+S**. Then *Deploy → Manage deployments → pencil → Version: New version → Deploy*. The address and the key stay the same.
+
 ## If something goes wrong
 
 - **"Google nuk u përgjigj"**: check that *Who has access* is **Anyone** and that the address ends with `/exec`.

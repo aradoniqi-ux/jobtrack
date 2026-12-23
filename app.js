@@ -55,6 +55,7 @@ function flush() {
 }
 addEventListener('pagehide', flush);
 function put(c, r) {
+  if (c === 'jobs' && r.deadline && S.jobs.get(r.id)?.deadline !== r.deadline) r = { ...r, dlAt: Date.now() };
   r = { ...r, updatedAt: Math.max(Date.now(), (S[c].get(r.id)?.updatedAt || 0) + 1) }; S[c].set(r.id, r);
   if (api) { (dirty[c] ||= {})[r.id] = 1; queueSync(); }
   persist(); draw(); return r;
@@ -133,23 +134,43 @@ const jobRow = (j, drag) => '<div class="job card' + (j.status === 'out' ? ' iso
 const empty = (msg, btn = '') => '<div class="empty">' + msg + (btn ? '<br>' + btn : '') + '</div>';
 const newB = () => '<button class="btn cta" data-a="new">' + ic('plus') + t('Punë e re', 'New job') + '</button>';
 
-function home() {
-  const now = Date.now(), td = todayJ(), lt = open().filter(j => late(j) && dayN(j.deadline, now) < 0).sort(bySoon), all = live('jobs'), w0 = mon(), w1 = sod(w0, 7), inW = x => x >= w0 && x < w1;
-  const outW = all.filter(j => j.status === 'out' && inW(j.outAt)), dueW = open().filter(j => inW(j.deadline)), tot = outW.length + dueW.length, isT = x => x && dayN(x, now) === 0;
-  const n = lt.length + td.filter(late).length, outT = all.filter(j => j.status === 'out' && isT(j.outAt)).length, nxt = td.find(j => !late(j));
-  $('#sub').textContent = longDate(now) + (isPhone() ? '' : '. ' + (td.length ? td.length + t(' punë për sot', td.length === 1 ? ' job today' : ' jobs today') : t('Asnjë afat sot', 'No deadlines today')) + (n ? ', ' + n + t(' me vonesë.', ' overdue.') : '.'));
-  const C = 2 * Math.PI * 54, ring = (a, b, txt) => '<div class="ring"><svg viewBox="0 0 132 132"><circle cx="66" cy="66" r="54" fill="none" stroke="var(--fill)" stroke-width="17"/><circle cx="66" cy="66" r="54" fill="none" stroke="url(#gr)" stroke-width="17" stroke-linecap="round" transform="rotate(-90 66 66)" stroke-dasharray="' + (b && a ? Math.max(1, C * a / b) : 0) + ' ' + C + '"' + (a ? '' : ' opacity="0"') + '/></svg><div><b>' + a + '</b>' + txt + '</div></div>';
-  const wk = Array.from({ length: 7 }, (_, i) => { const d = sod(w0, i); return [outW.filter(j => dayN(j.outAt, d) === 0).length, dueW.filter(j => dayN(j.deadline, d) === 0).length, d]; }), wm = Math.max(4, ...wk.map(x => x[0] + x[1]));
-  const W = [['inn', 'blue', all.filter(j => inW(j.createdAt)).length, t('Hyrë këtë javë', 'In this week'), all.filter(j => isT(j.createdAt)).length + t(' sot', ' today'), 'all'], ['out', 'teal', outW.length, t('Dalë këtë javë', 'Out this week'), outT + t(' sot', ' today'), 'out'], ['jobs', 'orange', open().filter(j => j.status === 'work').length, t('Në punë', 'In work'), n ? '<span class="bad">' + n + t(' me vonesë', ' overdue') + '</span>' : t('asnjë vonesë', 'none overdue'), 'work'], ['box', 'green', open().filter(j => j.status === 'ready').length, t('Gati për dorëzim', 'Ready to hand over'), open().length + t(' të hapura', ' open'), 'ready']];
-  const y = new Date(), from = { month: new Date(y.getFullYear(), y.getMonth(), 1).getTime(), year: new Date(y.getFullYear(), 0, 1).getTime(), all: 0 }[ui.per], R = ranks(from).slice(0, 6);
-  return '<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="gr" x2="1" y2="1"><stop stop-color="#ff9a3d"/><stop offset="1" stop-color="#f7531a"/></linearGradient><linearGradient id="ga" x2="0" y2="1"><stop stop-color="#2f8bff" stop-opacity=".42"/><stop offset="1" stop-color="#2f8bff" stop-opacity="0"/></linearGradient></defs></svg>' +
-  '<div class="ph"><div class="card" style="margin-bottom:12px"><div class="wk" style="margin:0;grid-template-columns:96px 1fr">' + ring(outT, outT + td.length + lt.length, t('dalë sot', 'out today')) + '<div><b style="font-size:17px">' + (td.length ? td.length + t(' punë mbeten sot', ' left today') : t('Asnjë afat sot', 'Nothing due today')) + '</b>' + (n ? '<p class="bad" style="font-weight:600">' + n + t(' me vonesë', ' overdue') + '</p>' : '') + (nxt ? '<p style="color:var(--mut)">' + t('Tjetra: ', 'Next: ') + hm(nxt.deadline) + ', ' + esc(nxt.title) + '</p>' : '') + '</div></div></div><div class="list" style="margin-bottom:16px">' + [...lt, ...td].map(j => jobRow(j)).join('') + (lt.length + td.length ? '' : '<div class="card">' + empty(t('Asnjë punë me afat sot. Shto një punë me +.', 'No jobs due today. Add a job with +.')) + '</div>') + '</div></div>' +
-  '<div class="g1 pc"><div class="card"><h2>' + t('Dita jote', 'Your day') + '<small style="color:var(--acc)">' + t('Tani ', 'Now ') + hm(now) + '</small></h2>' + (lt.length + td.length ? '<div class="line"><div class="tl" id="tl"></div></div>' : empty(t('Asnjë punë me afat sot. Ngjit një mesazh ose shto një punë.', 'No jobs due today. Paste a message or add a job.'), newB())) + '</div>' +
-  '<div class="card"><h2>' + t('Kjo javë', 'This week') + '</h2><div class="wk">' + ring(outW.length, tot, t('nga ', 'of ') + tot) + '<div class="wb">' + wk.map(([a, b, d]) => '<div title="' + esc(longDate(d) + ': ' + a + t(' dalë, ', ' out, ') + b + t(' të hapura', ' open')) + '"><i><u style="height:' + b / wm * 100 + '%"></u><u class="d" style="height:' + a / wm * 100 + '%"></u></i>' + (dayN(d, now) === 0 ? '<b>' : '') + WS[lang][new Date(d).getDay()] + (dayN(d, now) === 0 ? '</b>' : '') + '</div>').join('') + '</div></div></div></div>' +
-  '<div class="g2">' + W.map(w => '<button class="w glass" data-filter="' + w[5] + '"><div>' + tile(w[0], w[1]) + '<span>' + w[4] + '</span></div><div><b>' + w[2] + '</b><span>' + w[3] + '</span></div></button>').join('') + '</div>' +
-  '<div class="g3"><div class="card"><h2>' + t('Punë sipas klientit', 'Jobs by client') + '<span class="mini">' + [['month', t('Muaji', 'Month')], ['year', t('Viti', 'Year')], ['all', t('Gjithë', 'All')]].map(([k, l]) => '<button data-per="' + k + '" class="' + (ui.per === k ? 'on' : '') + '">' + l + '</button>').join('') + '</span></h2>' + (R.length ? R.map((r, i) => '<button class="cr" data-client="' + esc(r.name) + '"><span class="av ' + PAL[i] + '">' + esc(ini(r.name)) + '</span><div><p><b>' + esc(r.name) + '</b>' + (r.open ? '<span>' + r.open + t(' hapur', ' open') + '</span>' : '') + '<strong>' + r.n + t(' punë', r.n === 1 ? ' job' : ' jobs') + '</strong></p><div class="br"><i class="' + PAL[i] + '" style="width:' + r.n / R[0].n * 100 + '%"></i></div></div></button>').join('') : empty(t('Klientët dalin këtu sapo të shtosh punë.', 'Clients show here once you add jobs.'))) + '</div>' +
+/* the main list: every open job, with or without a deadline, by the day it was added */
+const hRow = j => {
+  const o = j.status === 'out', lt = late(j), a = j.createdAt || 0, days = dayN(Date.now(), a), sub = [[j.client, j.qty].filter(Boolean).join(', '), !o && (days > 1 || (lt && days)) ? t('Shtuar ', 'Added ') + dm(a) + (isPhone() ? '' : t(', hapur ' + days + (days === 1 ? ' ditë' : ' ditë'), ', open ' + days + (days === 1 ? ' day' : ' days'))) : ''].filter(Boolean).join('. ');
+  return '<div class="hr' + (o ? ' dn' : lt ? ' lt' : '') + '" data-job="' + esc(j.id) + '" tabindex="0" role="button"><button class="hc" data-done="' + esc(j.id) + '" aria-label="' + esc((o ? t('Ktheje te të hapurat: ', 'Reopen: ') : t('Shëno si të kryer: ', 'Mark as done: ')) + j.title) + '"><i>' + ic('ok') + '</i></button><div class="tx"><b>' + esc(j.title) + '</b><p>' + (j.priority === 'urgent' && !o ? '<span class="bad">' + t('Urgjent', 'Urgent') + (sub ? '. ' : '') + '</span>' : '') + esc(sub) + '</p></div>' + (o || j.status === 'work' ? '' : '<span class="st ' + j.status + '">' + stn(j.status) + '</span>') + (o ? '<span class="when"><small>' + hm(j.outAt || j.updatedAt) + '</small></span>' : when(j)) + '</div>';
+};
+const dm = x => { const d = new Date(x); return d.getDate() + ' ' + MON[lang][d.getMonth()]; };
+function homeList() {
+  const now = Date.now(), O = open(), byNew = (a, b) => (b.priority === 'urgent') - (a.priority === 'urgent') || (b.createdAt || 0) - (a.createdAt || 0), day = n => O.filter(j => !late(j) && (n < 2 ? Math.max(0, dayN(now, j.createdAt || 0)) === n : dayN(now, j.createdAt || 0) > 1)).sort(byNew);
+  const old = day(2), od = old.map(j => j.createdAt || now), lo = Math.min(...od), hi = Math.max(...od), dn = live('jobs').filter(j => j.status === 'out' && j.outAt && dayN(j.outAt, now) === 0).sort((a, b) => b.outAt - a.outAt);
+  const G = [[t('Me vonesë', 'Overdue'), '', O.filter(late).sort((a, b) => a.deadline - b.deadline), 'bad'], [t('Shtuar sot', 'Added today'), longDate(now), day(0)], [t('Shtuar dje', 'Added yesterday'), longDate(sod(now, -1)), day(1)], [t('Më herët', 'Earlier'), !old.length ? '' : dayN(lo, hi) === 0 ? dm(lo) : (new Date(lo).getMonth() === new Date(hi).getMonth() ? new Date(lo).getDate() : dm(lo)) + t(' deri ', ' to ') + dm(hi), old], [t('Kryer sot', 'Done today'), longDate(now), dn, 'okc']];
+  return '<div id="hList"><div class="hh"><h2>' + (O.length ? O.length + t(O.length === 1 ? ' punë e hapur' : ' punë të hapura', O.length === 1 ? ' open job' : ' open jobs') : t('Asnjë punë e hapur', 'No open jobs')) + '</h2>' + (dn.length ? '<span class="okc">' + dn.length + t(' kryer sot', ' done today') + '</span>' : '') + '</div>' +
+    G.map(([n, d, J, c]) => J.length ? '<section><h3 class="' + (c || '') + '">' + n + (d ? '<span>' + d + '</span>' : '') + '<em>' + J.length + '</em></h3><div class="card hl">' + J.map(hRow).join('') + '</div></section>' : '').join('') +
+    (O.length || dn.length ? '' : '<div class="card">' + empty(t('Shkruaj punën e parë lart, ose ngjit një mesazh.', 'Write the first job above, or paste a message.')) + '</div>') + '</div>';
+}
+function homeSide() {
+  const now = Date.now(), all = live('jobs'), w0 = mon(), w1 = sod(w0, 7), inW = x => x >= w0 && x < w1, isT = x => x && dayN(x, now) === 0;
+  const outW = all.filter(j => j.status === 'out' && inW(j.outAt)).length, op = open().length, tot = outW + op, C = 2 * Math.PI * 54;
+  const up = open().filter(j => j.deadline >= now).sort((a, b) => a.deadline - b.deadline).slice(0, 4), y = new Date(), from = { month: new Date(y.getFullYear(), y.getMonth(), 1).getTime(), year: new Date(y.getFullYear(), 0, 1).getTime(), all: 0 }[ui.per], R = ranks(from).slice(0, 6);
+  const W = [['inn', 'blue', all.filter(j => inW(j.createdAt)).length, t('Hyrë këtë javë', 'In this week'), all.filter(j => isT(j.createdAt)).length, 'all'], ['out', 'teal', outW, t('Dalë këtë javë', 'Out this week'), all.filter(j => j.status === 'out' && isT(j.outAt)).length, 'out']];
+  return '<div id="hSide"><svg width="0" height="0" style="position:absolute"><defs><linearGradient id="gr" x2="1" y2="1"><stop stop-color="#ff9a3d"/><stop offset="1" stop-color="#f7531a"/></linearGradient><linearGradient id="ga" x2="0" y2="1"><stop stop-color="#2f8bff" stop-opacity=".42"/><stop offset="1" stop-color="#2f8bff" stop-opacity="0"/></linearGradient></defs></svg>' +
+  '<div class="card wk"><div class="ring"><svg viewBox="0 0 132 132"><circle cx="66" cy="66" r="54" fill="none" stroke="var(--fill)" stroke-width="15"/><circle cx="66" cy="66" r="54" fill="none" stroke="url(#gr)" stroke-width="15" stroke-linecap="round" transform="rotate(-90 66 66)" stroke-dasharray="' + (outW ? Math.max(1, C * outW / tot) : 0) + ' ' + C + '"' + (outW ? '' : ' opacity="0"') + '/></svg><div><b>' + outW + '</b>' + t('nga ', 'of ') + tot + '</div></div><div><h2>' + t('Kjo javë', 'This week') + '</h2><p>' + outW + t(outW === 1 ? ' punë doli, ' : ' punë dolën, ', outW === 1 ? ' job went out, ' : ' jobs went out, ') + op + t(op === 1 ? ' mbetet' : ' mbeten', ' left') + '</p></div></div>' +
+  '<div class="g2">' + W.map(w => '<button class="w glass" data-filter="' + w[5] + '"><div>' + tile(w[0], w[1]) + '<b>' + w[2] + '</b></div><div><span>' + w[3] + '</span><small>' + w[4] + t(' sot', ' today') + '</small></div></button>').join('') + '</div>' +
+  '<div class="card"><h2>' + t('Afatet që vijnë', 'Coming deadlines') + '</h2>' + (up.map((j, i) => '<button class="ud" data-job="' + esc(j.id) + '">' + tile('clock', ['orange', 'purple', 'blue', 'teal'][i]) + '<span><b>' + esc(j.title) + '</b><small>' + dayName(j.deadline) + ' ' + hm(j.deadline) + (j.client ? ', ' + esc(j.client) : '') + '</small></span></button>').join('') || empty(t('Asnjë afat përpara.', 'No deadlines ahead.'))) + '</div>' +
+  '<div class="card"><h2>' + t('Klientët kryesorë', 'Top clients') + '<span class="mini">' + [['month', t('Muaji', 'Month')], ['year', t('Viti', 'Year')], ['all', t('Gjithë', 'All')]].map(([k, l]) => '<button data-per="' + k + '" class="' + (ui.per === k ? 'on' : '') + '">' + l + '</button>').join('') + '</span></h2>' + (R.length ? R.map((r, i) => '<button class="cr" data-client="' + esc(r.name) + '"><div><p><b>' + esc(r.name) + '</b><strong>' + r.n + t(' punë', r.n === 1 ? ' job' : ' jobs') + '</strong></p><div class="br"><i class="' + PAL[i] + '" style="width:' + r.n / R[0].n * 100 + '%"></i></div></div></button>').join('') : empty(t('Klientët dalin këtu sapo të shtosh punë.', 'Clients show here once you add jobs.'))) + '</div>' +
   '<div class="card"><h2>' + t('Hyrje dhe dalje', 'In and out') + '</h2>' + inOut(all) + '</div>' +
   '<div class="card"><h2>' + t('Mos i harro', "Don't forget") + '</h2>' + follow(now) + '</div></div>';
+}
+function home() {
+  $('#sub').textContent = longDate(Date.now());
+  return '<div class="hm"><div><form class="qa glass" id="qForm" autocomplete="off"><button class="qi" aria-label="' + t('Shto punën', 'Add the job') + '">' + ic('plus') + '</button><input id="qTxt" enterkeyhint="done" value="' + esc(ui.qt || '') + '" aria-label="' + t('Punë e re', 'New job') + '" placeholder="' + (isPhone() ? t('Shkruaj një punë të re…', 'Write a new job…') : t('Shkruaj një punë të re dhe shtyp Enter…', 'Write a new job and press Enter…')) + '"><label class="sw pc"><input type="checkbox" id="qDl"' + (ui.qd ? ' checked' : '') + '>' + t('Ka afat', 'Deadline') + '</label><button type="button" class="qp ph" data-a="paste" aria-label="' + t('Ngjit një mesazh', 'Paste a message') + '">' + ic('paste') + '</button></form>' + homeList() + '</div>' + homeSide() + '</div>';
+}
+function quickAdd() {
+  const x = $('#qTxt').value.trim(); if (!x) return $('#qTxt').focus();
+  const p = parse(x), g = { title: cap(x), client: p.client || '', phone: p.phone || '' }; $('#qTxt').value = ui.qt = '';
+  if (ui.qd) { ui.qd = false; $('#qDl').checked = false; return edit(null, { ...g, deadline: p.deadline > Date.now() ? p.deadline : at(1, 17) }); }
+  put('jobs', { id: uid(), qty: '', notes: '', message: '', deadline: null, status: 'work', priority: p.priority || 'normal', source: 'other', files: [], ...g, nr: Math.max(0, ...[...S.jobs.values()].map(j => j.nr || 0)) + 1, createdAt: Date.now() });
+  toast(t('Puna u shtua', 'Job added'));
 }
 function inOut(all) {
   const d = new Date(), ms = Array.from({ length: 6 }, (_, i) => new Date(d.getFullYear(), d.getMonth() - 5 + i, 1)), n = k => ms.map(m => { const a = m.getTime(), b = new Date(m.getFullYear(), m.getMonth() + 1, 1).getTime(); return all.filter(j => (k === 'createdAt' || j.status === 'out') && j[k] >= a && j[k] < b).length; });
@@ -169,22 +190,6 @@ function follow(now) {
   L.sort((a, b) => a[0] - b[0] || (a[4].deadline || 9e15) - (b[4].deadline || 9e15));
   return (L.slice(0, 3).map(x => '<div class="fu">' + tile(x[1], x[2]) + '<div><b>' + esc(x[3]) + '</b><p>' + esc(nice(x[4])) + '</p><div><button class="sb ' + x[2] + '" data-fu="' + (x[6] ? 'open' : 'msg') + '" data-id="' + esc(x[4].id) + '">' + x[5] + '</button><button class="sb q" data-snooze="' + esc(x[4].id) + '">' + t('Më vonë', 'Later') + '</button></div></div></div>').join('') || empty(t('Asgjë e harruar.', 'Nothing forgotten.'))) + (L.length > 3 ? '<p style="color:var(--mut);margin-top:10px;font-size:14px">+' + (L.length - 3) + t(' të tjera te Punët', ' more in Jobs') + '</p>' : '');
 }
-function timeline() {
-  const el = $('#tl'); if (!el || !el.parentElement.clientWidth) return;
-  const now = Date.now(), td = todayJ(), lt = open().filter(j => late(j) && dayN(j.deadline, now) < 0).sort(bySoon), pm = s => { const [h, m] = String(s || '8:0').split(':').map(Number); return h + (m || 0) / 60; };
-  const hr = x => { const d = new Date(x); return d.getHours() + d.getMinutes() / 60; }, H = td.map(j => hr(j.deadline));
-  const a = Math.floor(Math.min(pm(S.set.workStart), ...H)), b = Math.max(a + 4, Math.ceil(Math.max(pm(S.set.workEnd), ...H)));
-  const CW = 168, G = 10, shown = lt.slice(0, 2), items = [...shown.map(j => ({ j, l: 1, x: 0 })), ...td.map((j, i) => ({ j, h: H[i] }))], W = Math.max(el.parentElement.clientWidth, items.length * (CW + G) + 8);
-  el.style.width = W + 'px'; const X = h => 14 + (h - a) / (b - a) * (W - 28);
-  for (const i of items) if (!i.l) i.x = X(i.h) - CW / 2;
-  let p = 4; for (const i of items) { i.x = Math.max(i.x, p); p = i.x + CW + G; }
-  p = W - 4; for (const i of [...items].reverse()) { i.x = Math.min(i.x, p - CW); p = i.x - G; }
-  const nx = Math.min(Math.max(X(hr(now)), 14), W - 14), step = Math.ceil((b - a) / Math.max(4, Math.floor(W / 110)));
-  el.innerHTML = '<svg><rect x="4" y="144" width="' + (W - 8) + '" height="8" rx="4" fill="var(--fill)"/><rect x="4" y="144" width="' + (nx - 4) + '" height="8" rx="4" fill="#f7631f"/>' + items.filter(i => !i.l).map(i => { const z = late(i.j) ? '#e02a37' : { wait: '#7038f0', work: '#f7531a', ready: '#16a34a' }[i.j.status], c = i.x + CW / 2; return '<path d="M' + c + ' 104C' + c + ' 128 ' + X(i.h) + ' 118 ' + X(i.h) + ' 142" stroke="' + z + '" stroke-width="2.500" fill="none"/><circle cx="' + X(i.h) + '" cy="148" r="7" fill="' + z + '" stroke="#fff" stroke-width="2.500"/>'; }).join('') + '<circle cx="' + nx + '" cy="148" r="9" fill="#fff" stroke="#f7631f" stroke-width="4"/></svg>' +
-    items.map(({ j, l, x }) => '<button class="tj' + (l || late(j) ? ' late' : '') + '" data-job="' + esc(j.id) + '" style="left:' + x + 'px"><span class="h">' + (l ? dayName(j.deadline) : hm(j.deadline)) + (l || late(j) ? '<span style="font-size:12.5px">' + t('Vonesë', 'Late') + (l && j === shown[shown.length - 1] && lt.length > 2 ? ' +' + (lt.length - 2) : '') + '</span>' : '<span class="st ' + j.status + '">' + stn(j.status) + '</span>') + '</span><b>' + esc(j.title) + '</b><span class="s">' + esc(j.client || j.qty || '') + '</span></button>').join('') +
-    Array.from({ length: Math.floor((b - a) / step) + 1 }, (_, i) => a + i * step).map(h => '<span class="tm" style="left:' + Math.min(Math.max(X(h), 22), W - 22) + 'px">' + p2(h % 24) + ':00</span>').join('');
-}
-
 function jobsV() {
   const F = [['open', t('Të hapura', 'Open'), j => j.status !== 'out'], ['today', t('Sot', 'Today'), j => j.status !== 'out' && j.deadline && j.deadline < sod(Date.now(), 1)], ['late', t('Me vonesë', 'Overdue'), late], ['urgent', t('Urgjente', 'Urgent'), j => j.status !== 'out' && j.priority === 'urgent'], ['wait', stn('wait'), j => j.status === 'wait'], ['work', stn('work'), j => j.status === 'work'], ['ready', stn('ready'), j => j.status === 'ready'], ['out', stn('out'), j => j.status === 'out'], ['all', t('Të gjitha', 'All'), () => 1]];
   const q = norm(ui.q), hit = j => !q || norm([j.title, j.client, j.phone, j.qty, j.notes, j.message, '#' + j.nr].join(' ')).includes(q);
@@ -249,12 +254,12 @@ function render() {
   const td = live('todos').filter(x => !x.done).length, op = open().length, box = $('#view'), A = document.activeElement;
   $('#nJobs').textContent = op || ''; $('#nTodo').textContent = td || ''; document.title = 'JobTrack' + (op ? ' (' + op + ')' : '');
   // while something is being typed or dragged in the view, wait
-  if (box.contains(A) && /INPUT|TEXTAREA|SELECT/.test(A.tagName) && !ui.anim) { if (ui.v === 'todo') { const d = document.createElement('div'); d.innerHTML = todoV(); $('#tList').replaceWith($('#tList', d)); } return; }
+  if (box.contains(A) && /INPUT|TEXTAREA|SELECT/.test(A.tagName) && !ui.anim) { if (ui.v === 'todo') { const d = document.createElement('div'); d.innerHTML = todoV(); $('#tList').replaceWith($('#tList', d)); } if (ui.v === 'home') { const d = document.createElement('div'); d.innerHTML = homeList() + homeSide(); $('#hList').replaceWith($('#hList', d)); $('#hSide').replaceWith($('#hSide', d)); } return; }
   if ($('.dragging')) return;
   if (ui.v === 'prefs' && !ui.anim) return;
-  const keep = ['.line', '.board'].map(s => [s, $(s, box)?.scrollLeft || 0]), fk = box.contains(A) ? ['next', 'job', 'day', 'client', 'filter', 'per', 'cal', 'week', 'f', 'jm', 'tick', 'a'].find(k => A.dataset[k] != null) : null, foc = fk ? '[data-' + fk + '="' + CSS.escape(A.dataset[fk]) + '"]' : '';
+  const keep = ['.board'].map(s => [s, $(s, box)?.scrollLeft || 0]), fk = box.contains(A) ? ['done', 'next', 'job', 'day', 'client', 'filter', 'per', 'cal', 'week', 'f', 'jm', 'tick', 'a'].find(k => A.dataset[k] != null) : null, foc = fk ? '[data-' + fk + '="' + CSS.escape(A.dataset[fk]) + '"]' : '';
   box.className = ui.anim ? 'enter' : ''; ui.anim = false; box.innerHTML = VIEW[ui.v]();
-  if (ui.v === 'home') timeline(); if (ui.v === 'prefs') permUI();
+  if (ui.v === 'prefs') permUI();
   for (const [s, x] of keep) if (x && $(s, box)) $(s, box).scrollLeft = x;
   if (foc) $(foc, box)?.focus({ preventScroll: true });
 }
@@ -266,8 +271,7 @@ function route() {
   ui.v = VIEW[h] ? h : 'home'; ui.anim = true;
   if (ui.v !== 'jobs' && ui.v !== 'clients' && ui.q) { ui.q = ''; $('#q').value = ''; }
   $$('[data-v]').forEach(a => { const o = a.dataset.v === ui.v; a.classList.toggle('on', o); o ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
-  const hr = new Date().getHours();
-  $('#title').textContent = ui.v === 'home' ? (hr < 11 ? t('Mirëmëngjes', 'Good morning') : hr < 18 ? t('Mirëdita', 'Good afternoon') : t('Mirëmbrëma', 'Good evening')) + ', Afrim' : t(...VT[ui.v]);
+  document.body.dataset.v = ui.v; $('#title').textContent = ui.v === 'home' && isPhone() ? t('Sot', 'Today') : t(...VT[ui.v]);
   $('#main').scrollTop = 0; render();
 }
 
@@ -287,6 +291,13 @@ function move(id, st) {
   const o = S.jobs.get(id); if (!o || o.status === st) return; const n = Date.now();
   put('jobs', { ...o, status: st, outAt: st === 'out' ? n : null, readyAt: st === 'ready' ? n : o.readyAt || null, waitAt: st === 'wait' ? n : o.waitAt || null, snooze: 0 }); toast(o.title + ': ' + stn(st), () => put('jobs', o));
 }
+// ticked: done. Unticked: back to where it was.
+function done(id, row) {
+  const o = S.jobs.get(id); if (!o) return;
+  if (o.status === 'out') return void put('jobs', { ...o, status: o.wasSt || 'work', outAt: null });
+  const go = () => { const j = S.jobs.get(id); if (!j || j.status === 'out') return; put('jobs', { ...j, status: 'out', wasSt: j.status, outAt: Date.now(), snooze: 0 }); toast(j.title + ': ' + t('u krye', 'done'), () => put('jobs', { ...S.jobs.get(id), status: j.status, outAt: null })); };
+  if (!row || calm.matches) return go(); row.classList.add('dn'); setTimeout(go, 420);
+}
 let ed = null;
 const setSeg = (id, v) => $$('#' + id + ' button').forEach(b => { b.classList.toggle('on', b.dataset.k === v); b.setAttribute('aria-pressed', b.dataset.k === v); });
 const segV = id => $('#' + id + ' .on')?.dataset.k;
@@ -295,20 +306,25 @@ function edit(job, pre = {}) {
   const j = ed.j; $('#dTitle').textContent = job ? t('Puna nr. ', 'Job no. ') + (j.nr || '') : t('Punë e re', 'New job'); $('#dDel').hidden = !job;
   fill(j); $('#aiBar').hidden = !j.message || !!job; $('#aiBar').textContent = t('U plotësua nga mesazhi yt. Kontrolloje.', 'Filled in from your message. Please check it.');
   $('#origBox').hidden = !j.message; $('#orig').textContent = j.message || ''; $('#filesBox').hidden = !api && !(j.files || []).length; showFiles();
-  $('#dq').innerHTML = quick([[t('Sot 17:00', 'Today 17:00'), at(0, 17)], [t('Nesër 10:00', 'Tomorrow 10:00'), at(1, 10)], [t('Nesër 17:00', 'Tomorrow 17:00'), at(1, 17)], [t('+3 ditë', '+3 days'), at(3, 12)], [t('Pa afat', 'No deadline'), 0]].filter(x => !x[1] || x[1] > Date.now()), 'dq');
-  openL($('#drawer')); $('#form').scrollTop = 0; if (!isPhone()) setTimeout(() => $(j.client || job ? '#jTitle' : '#jClient').focus({ preventScroll: true }), 80);
+  $('#dq').innerHTML = quick([[t('Sot 17:00', 'Today 17:00'), at(0, 17)], [t('Nesër 10:00', 'Tomorrow 10:00'), at(1, 10)], [t('Nesër 17:00', 'Tomorrow 17:00'), at(1, 17)], [t('+3 ditë', '+3 days'), at(3, 12)]].filter(x => x[1] > Date.now()), 'dq'); dlUI();
+  openL($('#drawer')); $('#form').scrollTop = 0; if (!isPhone()) setTimeout(() => $(j.title && !job ? '#jClient' : '#jTitle').focus({ preventScroll: true }), 80);
 }
 function fill(j) {
-  $('#jClient').value = j.client || ''; $('#jPhone').value = j.phone || ''; $('#jTitle').value = j.title || ''; $('#jQty').value = j.qty || ''; $('#jDeadline').value = toIn(j.deadline); $('#jNotes').value = j.notes || ''; $('#jSource').value = j.source || 'other';
+  $('#jClient').value = j.client || ''; $('#jPhone').value = j.phone || ''; $('#jTitle').value = j.title || ''; $('#jQty').value = j.qty || ''; $('#jDeadline').value = toIn(j.deadline); $('#jHas').checked = !!j.deadline; dlUI(); $('#jNotes').value = j.notes || ''; $('#jSource').value = j.source || 'other';
   setSeg('jStatus', j.status); setSeg('jPrio', j.priority || 'normal'); links(); again();
 }
-const read = () => ({ ...ed.j, client: $('#jClient').value.trim().replace(/\s+/g, ' '), phone: $('#jPhone').value.trim(), title: $('#jTitle').value.trim(), qty: $('#jQty').value.trim(), deadline: fromIn($('#jDeadline').value), notes: $('#jNotes').value.trim(), source: $('#jSource').value, status: segV('jStatus'), priority: segV('jPrio') });
+function dlUI() {
+  const on = $('#jHas').checked; $('#dlBox').classList.toggle('on', on); $('#dlIn').hidden = !on; $('#dlTile').className = 'tile ' + (on ? 'orange' : 'teal');
+  $('#dlHint').textContent = on ? t('Të kujton para afatit', 'Reminds you before the deadline') : t('Mbetet në listë derisa ta kryesh', 'Stays in the list until you finish it');
+  $$('#dq [data-dq]').forEach(b => b.classList.toggle('on', toIn(+b.dataset.dq) === $('#jDeadline').value));
+}
+const read = () => ({ ...ed.j, client: $('#jClient').value.trim().replace(/\s+/g, ' '), phone: $('#jPhone').value.trim(), title: $('#jTitle').value.trim(), qty: $('#jQty').value.trim(), deadline: $('#jHas').checked ? fromIn($('#jDeadline').value) : null, notes: $('#jNotes').value.trim(), source: $('#jSource').value, status: segV('jStatus'), priority: segV('jPrio') });
 function intl(p) { let d = String(p || '').replace(/[^\d+]/g, ''); if (d.startsWith('00')) d = '+' + d.slice(2); else if (d.startsWith('0')) d = '+383' + d.slice(1); else if (d && !d.startsWith('+')) d = '+' + d; return d.length > 8 ? d.slice(1) : ''; }
 const phoneL = n => '<a href="https://wa.me/' + n + '" target="_blank" rel="noopener">WhatsApp</a><a href="viber://chat?number=%2B' + n + '">Viber</a><a href="tel:+' + n + '">' + t('Thirr', 'Call') + '</a>';
 function links() { const n = intl($('#jPhone').value); $('#jLinks').innerHTML = n ? phoneL(n) : ''; }
 function again() {
   const c = norm($('#jClient').value), L = c && ed.isNew ? live('jobs').filter(j => norm(j.client) === c && j.id !== ed.j.id).sort((a, b) => b.createdAt - a.createdAt)[0] : null, el = $('#again');
-  el.hidden = !L || !!$('#jTitle').value; if (L) { el.innerHTML = '<div><b>' + t('Përsërit punën e fundit', 'Repeat the last job') + '</b><small>' + esc([L.title, L.qty].filter(Boolean).join(', ')) + '</small></div><button type="button" class="btn">' + t('Përsërit', 'Repeat') + '</button>'; $('button', el).onclick = () => { $('#jTitle').value = L.title; $('#jQty').value = L.qty || ''; $('#jNotes').value = L.notes || ''; el.hidden = true; $('#jDeadline').focus(); }; }
+  el.hidden = !L || !!$('#jTitle').value; if (L) { el.innerHTML = '<div><b>' + t('Përsërit punën e fundit', 'Repeat the last job') + '</b><small>' + esc([L.title, L.qty].filter(Boolean).join(', ')) + '</small></div><button type="button" class="btn">' + t('Përsërit', 'Repeat') + '</button>'; $('button', el).onclick = () => { $('#jTitle').value = L.title; $('#jQty').value = L.qty || ''; $('#jNotes').value = L.notes || ''; el.hidden = true; $('#jQty').focus(); }; }
 }
 /* client suggestions from the first letter */
 let acI = 0, acL = [];
@@ -323,6 +339,7 @@ function pickC(i) { const c = acL[i]?.c; if (!c) return; $('#jClient').value = c
 function shake(el) { el.focus(); if (!calm.matches) el.animate([{ transform: 'translateX(-7px)' }, { transform: 'translateX(7px)' }, { transform: 'none' }], 240); }
 function save() {
   const j = read(); if (!j.title) { shake($('#jTitle')); toast(t('Shkruaj çfarë duhet bërë', 'Write what needs to be done')); return; }
+  if ($('#jHas').checked && !j.deadline) { shake($('#jDeadline')); toast(t('Zgjidh afatin, ose fike “Ka afat”', 'Choose the deadline, or turn “Has a deadline” off')); return; }
   const c = findC(j.client); if (c) { j.client = c.name; if (j.phone && !c.phone) put('clients', { ...c, phone: j.phone }); }
   const nw = ed.isNew, old = S.jobs.get(j.id), n = Date.now();
   if (nw) { j.nr = Math.max(0, ...[...S.jobs.values()].map(x => x.nr || 0)) + 1; j.createdAt = n; LS.set('src', j.source); }
@@ -464,12 +481,13 @@ function tick() {
   const n = Date.now(), F = LS.get('fired', {}), once = k => F[k] ? 0 : (F[k] = n), bf = (+S.set.remBefore || 0) * 6e4;
   for (const j of open()) {
     if (!j.deadline || n - j.deadline > 12 * HOUR) continue; const o = () => edit(S.jobs.get(j.id));
-    if (n >= j.deadline) { if (j.status !== 'ready' && once(j.id + 'd' + j.deadline)) alertC(t('Afati kaloi: ', 'Deadline passed: ') + hm(j.deadline), nice(j), 'clock', 'redg', [[t('Hape', 'Open'), o]], j.id); }
-    else if (bf && n >= j.deadline - bf && once(j.id + 's' + j.deadline)) alertC(dayName(j.deadline) + ' ' + hm(j.deadline), nice(j), 'clock', 'orange', [[t('Hape', 'Open'), o]], j.id);
+    const set = j.dlAt || 0, m5 = j.deadline - 3e5; // nothing for a moment that had already passed when the deadline was set
+    if (n >= j.deadline) { if (j.status !== 'ready' && j.deadline > set && once(j.id + 'd' + j.deadline)) alertC(t('Afati kaloi: ', 'Deadline passed: ') + hm(j.deadline), nice(j), 'clock', 'redg', [[t('Hape', 'Open'), o]], j.id); }
+    else if (bf && (j.deadline - bf > set ? n >= j.deadline - bf : m5 > set && n >= m5) && once(j.id + 's' + j.deadline)) alertC(dayName(j.deadline) + ' ' + hm(j.deadline), nice(j), 'clock', 'orange', [[t('Hape', 'Open'), o]], j.id);
   }
   for (const x of live('todos')) if (!x.done && x.at && x.at <= n && n - x.at < 12 * HOUR && once(x.id + 't' + x.at)) alertC(t('Kujtesë', 'Reminder'), x.text, 'bell', 'purple', [[t('Kryer', 'Done'), () => put('todos', { ...S.todos.get(x.id), done: true, doneAt: Date.now() })], [t('+1 orë', '+1 hour'), () => put('todos', { ...S.todos.get(x.id), at: Date.now() + HOUR })]], x.id);
   const h = hm(n), O = open().sort(bySoon), L = O.filter(late).length;
-  if (+S.set.remEvery && O.length && h >= S.set.workStart && h < S.set.workEnd && n - LS.get('sum', 0) >= S.set.remEvery * HOUR) { LS.set('sum', n); alertC(O.length + t(' punë të hapura', ' open jobs') + (L ? ', ' + L + t(' me vonesë', ' overdue') : ''), O.slice(0, 4).map(j => '• ' + nice(j)).join('\n'), 'jobs', L ? 'redg' : 'orange', [[t('Shiko', 'See'), () => { ui.f = L ? 'late' : 'open'; ui.mode = 'list'; location.hash === '#jobs' ? route() : location.hash = 'jobs'; }]], 'sum'); }
+  if (+S.set.remEvery && O.some(j => n - (j.createdAt || 0) > HOUR) && h >= S.set.workStart && h < S.set.workEnd && n - LS.get('sum', 0) >= S.set.remEvery * HOUR) { LS.set('sum', n); alertC(O.length + t(' punë të hapura', ' open jobs') + (L ? ', ' + L + t(' me vonesë', ' overdue') : ''), O.slice(0, 6).map(j => '• ' + nice(j)).join('\n') + (O.length > 6 ? '\n+' + (O.length - 6) : ''), 'jobs', L ? 'redg' : 'orange', [[t('Shiko', 'See'), () => { location.hash === '#home' ? route() : location.hash = 'home'; }]], 'sum'); }
   for (const k in F) if (n - F[k] > 40 * DAY) delete F[k]; LS.set('fired', F);
 }
 function permUI() {
@@ -513,7 +531,7 @@ async function qr() { if (!window.qrcode) await script('qrcode.js'); const q = q
 
 /* ===== events ===== */
 const ACT = {
-  xl: () => xlSheet(), new: () => edit(null), newclient: () => clientSheet('', true), sync: () => queueSync(0), qr: () => qr().catch(() => toast(t('Kodi nuk u shfaq', 'The code did not show'))), testrem: () => alertC('JobTrack', t('Kujtesat punojnë.', 'Reminders work.'), 'bell', 'green', [], 'test'), perm, demo,
+  xl: () => xlSheet(), paste: () => pasteBox(), find: () => { location.hash = 'jobs'; setTimeout(() => $('#q').focus(), 60); }, new: () => edit(null), newclient: () => clientSheet('', true), sync: () => queueSync(0), qr: () => qr().catch(() => toast(t('Kodi nuk u shfaq', 'The code did not show'))), testrem: () => alertC('JobTrack', t('Kujtesat punojnë.', 'Reminders work.'), 'bell', 'green', [], 'test'), perm, demo,
   undemo: () => { for (const c of COL) live(c).filter(x => x.demo).forEach(x => del(c, x)); toast(t('Shembujt u hoqën', 'Examples removed')); route(); },
   async link() { $('#connMsg').textContent = t('Duke u lidhur…', 'Connecting…'); try { await connect($('#cUrl').value, $('#cKey').value); toast(t('U lidh me Google Drive', 'Connected to Google Drive')); route(); } catch (e) { if ($('#connMsg')) $('#connMsg').textContent = e.message; } },
   unlink: () => modal('<h2>' + t('Ta shkëpus nga Drive?', 'Disconnect from Drive?') + '</h2><p>' + t('Punët mbeten edhe në Drive edhe në këtë pajisje, por nuk sinkronizohen më këtu.', 'Jobs stay in Drive and on this device, but no longer sync here.') + '</p><div class="mf"><button class="btn" data-m="x">' + t('Anulo', 'Cancel') + '</button><button class="btn red" data-m="ok">' + t('Shkëpute', 'Disconnect') + '</button></div>', k => { closeL(); if (k === 'ok') { api = null; LS.set('api', null); dirty = {}; sync = 'local'; syncErr = ''; persist(); showSync(); route(); } }),
@@ -527,6 +545,7 @@ document.addEventListener('click', e => {
     const go = () => { move(v, s); if (inM) closeL(); };
     if (s === 'out' && !calm.matches) { r.classList.add('go'); setTimeout(go, 260); } else go(); return;
   }
+  if ((v = g('done'))) return done(v, x.closest('.hr'));
   if ((v = g('newday'))) { const d = +v; return edit(null, { deadline: new Date(d).setHours(dayN(d, Date.now()) === 0 && new Date().getHours() >= 16 ? 20 : 17) }); }
   if ((v = g('job'))) return edit(S.jobs.get(v));
   if ((v = g('fu'))) { const j = S.jobs.get(g('id')); return v === 'open' ? edit(j) : message(j); }
@@ -543,7 +562,7 @@ document.addEventListener('click', e => {
   if ((v = g('later'))) return put('todos', { ...S.todos.get(v), at: Date.now() + HOUR });
   if ((v = g('tdel'))) { const o = S.todos.get(v); del('todos', o); return toast(t('U fshi', 'Deleted'), () => put('todos', { ...o, deleted: false })); }
   if ((v = g('tq')) != null) { $('#tAt').value = toIn(+v); return $('#tTxt').focus(); }
-  if ((v = g('dq')) != null) { $('#jDeadline').value = toIn(+v); if (ed) ed.touched.jDeadline = 1; return; }
+  if ((v = g('dq')) != null) { $('#jDeadline').value = toIn(+v); if (ed) ed.touched.jDeadline = 1; return dlUI(); }
   if ((v = g('ac')) != null) { e.preventDefault(); return pickC(+v); }
   if ((v = g('a'))) return ACT[v]?.();
   if (!x.closest('.ac')) $('#acl').hidden = true;
@@ -577,10 +596,11 @@ if (window.JT_EMAIL) { $('#mailBtn').hidden = false; $('#mailBtn').title = windo
 $('#q').oninput = e => { ui.q = e.target.value; if (ui.q && ui.v !== 'jobs' && ui.v !== 'clients') { ui.mode = 'list'; location.hash = 'jobs'; } else draw(); };
 $('#scrim').onclick = $('#dClose').onclick = closeL; $('#dSave').onclick = save; $('#form').onsubmit = e => { e.preventDefault(); save(); };
 $('#dDel').onclick = () => { const j = S.jobs.get(ed.j.id); closeL(); del('jobs', j); toast(t('Puna u fshi', 'Job deleted'), () => put('jobs', { ...j, deleted: false })); };
-$('#form').addEventListener('input', e => { if (ed && e.target.id) ed.touched[e.target.id] = 1; if (e.target.id === 'jClient') { suggest(); again(); } if (e.target.id === 'jPhone') links(); if (e.target.id === 'jTitle') again(); });
+$('#form').addEventListener('input', e => { if (ed && e.target.id) ed.touched[e.target.id] = 1; if (e.target.id === 'jClient') { suggest(); again(); } if (e.target.id === 'jPhone') links(); if (e.target.id === 'jTitle') again(); if (e.target.id === 'jHas' && e.target.checked && !$('#jDeadline').value) $('#jDeadline').value = toIn(at(1, 17)); if (e.target.id === 'jHas' || e.target.id === 'jDeadline') dlUI(); });
 for (const i of ['jStatus', 'jPrio']) $('#' + i).onclick = e => { const b = e.target.closest('button'); if (b) { setSeg(i, b.dataset.k); ed.touched[i] = 1; } };
 $('#fileIn').onchange = e => { const f = [...e.target.files]; e.target.value = ''; addFiles(f); };
-$('#view').addEventListener('submit', e => { if (e.target.id !== 'tForm') return; e.preventDefault(); const x = $('#tTxt').value.trim(); if (!x) return $('#tTxt').focus(); const a = fromIn($('#tAt').value); $('#tTxt').value = $('#tAt').value = ''; $('#tTxt').focus(); put('todos', { id: uid(), text: x, at: a, done: false, createdAt: Date.now() }); });
+$('#view').addEventListener('input', e => { if (e.target.id === 'qTxt') ui.qt = e.target.value; if (e.target.id === 'qDl') { ui.qd = e.target.checked; $('#qTxt').focus(); } });
+$('#view').addEventListener('submit', e => { if (e.target.id === 'qForm') { e.preventDefault(); return quickAdd(); } if (e.target.id !== 'tForm') return; e.preventDefault(); const x = $('#tTxt').value.trim(); if (!x) return $('#tTxt').focus(); const a = fromIn($('#tAt').value); $('#tTxt').value = $('#tAt').value = ''; $('#tTxt').focus(); put('todos', { id: uid(), text: x, at: a, done: false, createdAt: Date.now() }); });
 $('#view').addEventListener('click', e => { const b = e.target.closest('#sMode button,#sLang button'); if (!b) return; if (b.parentElement.id === 'sMode') return setLook(b.dataset.k, b); lang = b.dataset.k; LS.set('lang', lang); saveSet({}); words(); route(); });
 $('#view').addEventListener('change', async e => {
   const x = e.target, m = { sBefore: ['remBefore', +x.value], sEvery: ['remEvery', +x.value], sStart: ['workStart', x.value], sEnd: ['workEnd', x.value], sMorning: ['morning', x.value], sCal: ['calendar', x.checked], sSound: ['sound', x.checked] }[x.id];
@@ -589,7 +609,7 @@ $('#view').addEventListener('change', async e => {
 });
 addEventListener('hashchange', () => { if (layer) closeL(); route(); });
 addEventListener('popstate', () => { if (layer && !history.state?.l) closeL(); });
-addEventListener('resize', () => { if (ui.v === 'home') timeline(); else if (ui.v === 'calendar') draw(); });
+addEventListener('resize', () => { if (ui.v === 'home' || ui.v === 'calendar') draw(); });
 addEventListener('online', () => api && queueSync(300)); addEventListener('offline', () => { if (api) { sync = 'off'; showSync(); } });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (api) doSync(); tick(); draw(); } });
 
