@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>JobTrack</title>
+<meta name="theme-color" content="#050609" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#dfe6f4">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="wall"></div>
+<div class="app">
+  <nav class="side glass" id="side">
+    <div class="brand"><span class="tile orange" data-i="ok"></span><b>JobTrack</b></div>
+    <a href="#home" data-v="home"><i data-i="home"></i><span data-en="Dashboard">Paneli</span></a>
+    <a href="#jobs" data-v="jobs"><i data-i="jobs"></i><span data-en="Jobs">Punët</span><em id="nJobs"></em></a>
+    <a href="#calendar" data-v="calendar"><i data-i="cal"></i><span data-en="Calendar">Kalendari</span></a>
+    <a href="#clients" data-v="clients"><i data-i="cl"></i><span data-en="Clients">Klientët</span></a>
+    <a href="#todo" data-v="todo"><i data-i="bell"></i><span data-en="Reminders">Kujtesat</span><em id="nTodo"></em></a>
+    <div class="grow"></div>
+    <button class="drive" id="syncBox"><span class="tile green" data-i="cloud"></span><span><b id="syncName">Google Drive</b><small id="syncTxt"></small></span></button>
+    <a href="#prefs" data-v="prefs"><i data-i="set"></i><span data-en="Settings">Cilësimet</span></a>
+    <div class="credit">All rights reserved: Afrim Radoniqi <button id="mailBtn" hidden aria-label="Email">✉</button></div>
+  </nav>
+  <main id="main">
+    <header class="top">
+      <div class="ttl"><h1 id="title">Paneli</h1><p id="sub"></p></div>
+      <label class="search glass"><i data-i="srch"></i><input id="q" type="search" autocomplete="off" placeholder="Kërko punë, klientë…" data-enp="Search jobs, clients…"></label>
+      <button class="pill glass hs" id="xlBtn"><i data-i="xl"></i><span>Excel</span></button>
+      <button class="pill glass" id="pasteBtn"><i data-i="paste"></i><span class="hs" data-en="Paste">Ngjit</span></button>
+      <button class="pill cta hs" id="newBtn"><i data-i="plus"></i><span data-en="New job">Punë e re</span></button>
+      <a class="pill glass os" href="#todo" aria-label="Kujtesat"><i data-i="bell"></i></a>
+      <a class="pill glass os" href="#prefs" aria-label="Cilësimet"><i data-i="set"></i></a>
+    </header>
+    <section id="view"></section>
+  </main>
+</div>
+<nav class="tabs glass" id="tabs">
+  <a href="#home" data-v="home"><i data-i="home"></i><span data-en="Today">Sot</span></a>
+  <a href="#calendar" data-v="calendar"><i data-i="cal"></i><span data-en="Calendar">Kalendari</span></a>
+  <a href="#jobs" data-v="jobs"><i data-i="jobs"></i><span data-en="Jobs">Punët</span></a>
+  <a href="#clients" data-v="clients"><i data-i="cl"></i><span data-en="Clients">Klientët</span></a>
+</nav>
+<button class="fab cta" id="fab" aria-label="Punë e re"><i data-i="plus"></i></button>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-labelledby="dTitle">
+  <div class="dh"><h2 id="dTitle"></h2><button class="round" id="dClose" aria-label="Mbyll"><i data-i="x"></i></button></div>
+  <form class="db" id="form" autocomplete="off">
+    <p class="hint" id="aiBar" hidden></p>
+    <div class="two">
+      <label class="f ac"><span data-en="Client">Klienti</span><input class="in" id="jClient" autocomplete="off"><div class="acl" id="acl" hidden></div></label>
+      <label class="f"><span data-en="Phone">Telefoni</span><input class="in" id="jPhone" type="tel" autocomplete="off"></label>
+    </div>
+    <div class="links" id="jLinks"></div>
+    <div class="again" id="again" hidden></div>
+    <label class="f"><span data-en="What needs to be done">Çfarë duhet bërë</span><input class="in" id="jTitle"></label>
+    <div class="two one">
+      <label class="f"><span data-en="Quantity / sizes">Sasia / masat</span><input class="in" id="jQty"></label>
+      <label class="f"><span data-en="Deadline">Afati</span><input class="in" id="jDeadline" type="datetime-local"></label>
+    </div>
+    <div class="chips" id="dq"></div>
+    <div class="f"><span data-en="Status">Statusi</span><div class="seg" id="jStatus"></div></div>
+    <div class="two">
+      <div class="f"><span data-en="Priority">Prioriteti</span><div class="seg" id="jPrio"><button type="button" data-k="normal">Normal</button><button type="button" data-k="urgent" data-en="Urgent">Urgjent</button></div></div>
+      <label class="f"><span data-en="Came from">Erdhi nga</span><select class="in" id="jSource"></select></label>
+    </div>
+    <label class="f"><span data-en="Notes">Shënime</span><textarea class="in" id="jNotes" rows="2"></textarea></label>
+    <div class="f" id="filesBox"><span data-en="Photos and files">Foto dhe skedarë</span><div id="files"></div><label class="btn" id="fileLbl"><i data-i="clip"></i><span data-en="Add a file">Shto skedar</span><input type="file" id="fileIn" multiple hidden></label></div>
+    <div class="f" id="origBox" hidden><span data-en="Original message">Mesazhi origjinal</span><div class="orig" id="orig"></div></div>
+  </form>
+  <div class="df"><button class="btn red" id="dDel" data-en="Delete">Fshij</button><span class="grow"></span><button class="btn cta" id="dSave" data-en="Save job">Ruaj punën</button></div>
+</aside>
+<div class="modal" id="modal" role="dialog"></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<div class="alerts" id="alerts" aria-live="polite"></div>
+<script src="credit.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
