@@ -1,5 +1,5 @@
 // JobTrack: works offline, and receives messages shared from WhatsApp, Viber and other apps.
-const V = 'jt-4', FILES = ['./', 'index.html', 'app.css', 'app.js', 'credit.js', 'exceljs.min.js', 'qrcode.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+const V = 'jt-5', FILES = ['./', 'index.html', 'app.css', 'app.js', 'credit.js', 'exceljs.min.js', 'qrcode.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== V && x !== 'jt-share').map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

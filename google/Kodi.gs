@@ -1,21 +1,26 @@
 /**
  * JobTrack – lidhja me Google Drive dhe Google Calendar.
  *
- * 1. Zgjidh funksionin "fillo" lart dhe shtyp Run. Prano lejet.
+ * 1. Zgjidh funksionin "fillo" lart dhe shtyp Run. Prano lejet (të gjitha kutitë).
+ *    Mund ta bësh sa herë të duash: çelësi mbetet i njëjti.
  * 2. Deploy > New deployment > Web app. Execute as: Me. Who has access: Anyone.
  * 3. Kopjo Web app URL dhe çelësin (del te Execution log) te JobTrack > Cilësimet.
  *
  * Kushdo që ka edhe URL-në edhe çelësin i sheh punët. Mos ia jep askujt.
  */
 var FOLDER = 'JobTrack', DATA = 'jobtrack-data.json', CAL = 'JobTrack';
+var VERSION = 6;
 var LISTS = ['jobs', 'clients', 'todos'];
 
 function fillo() {
   var p = PropertiesService.getScriptProperties();
   if (!p.getProperty('key')) p.setProperty('key', (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '').slice(0, 40));
   file_(); calendar_();
-  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'mengjesi') ScriptApp.deleteTrigger(t); });
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (['mengjesi', 'kontrollo'].indexOf(t.getHandlerFunction()) >= 0) ScriptApp.deleteTrigger(t); });
   ScriptApp.newTrigger('mengjesi').timeBased().everyDays(1).atHour(5).create();
+  ScriptApp.newTrigger('kontrollo').timeBased().everyMinutes(5).create();
+  Session.getEffectiveUser().getEmail(); MailApp.getRemainingDailyQuota(); // kërkon lejen për email
+  plan_(read_().set); p.setProperty('ready', String(VERSION));
   Logger.log('ÇELËSI / KEY:  ' + p.getProperty('key'));
 }
 
@@ -31,7 +36,9 @@ function doPost(e) {
     if (!key || q.key !== key) out = { ok: false, error: 'key' };
     else if (q.action === 'sync') out = sync_(q);
     else if (q.action === 'upload') out = upload_(q);
+    else if (q.action === 'mail') { mail_(read_(), Date.now(), true); out = { ok: true }; }
     else out = { ok: false, error: 'action' };
+    if (out.ok) { out.v = VERSION; out.ready = Number(PropertiesService.getScriptProperties().getProperty('ready') || 0); }
   } catch (x) { out = { ok: false, error: String(x && x.message || x) }; }
   return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
 }
@@ -71,7 +78,8 @@ function sync_(q) {
           r.r = d.rev; d[l][r.id] = r; touched.push([l, r]);
         });
       });
-      if (ch.set && (!d.set || (d.set.updatedAt || 0) <= (ch.set.updatedAt || 0))) { d.set = ch.set; d.set.r = d.rev; setChanged = true; }
+      var was = d.set || {};
+      if (ch.set && (!d.set || (d.set.updatedAt || 0) <= (ch.set.updatedAt || 0))) { d.set = ch.set; d.set.r = d.rev; plan_(d.set); setChanged = ['calendar', 'remBefore', 'tz'].some(function (k) { return was[k] !== d.set[k]; }); }
       file_().setContent(JSON.stringify(d));
       try {
         var evs = setChanged ? all_(d) : touched.filter(function (x) { return x[0] !== 'clients'; });
@@ -136,17 +144,71 @@ function mengjesi() {
   var old = bk.getFiles(), lim = Date.now() - 30 * 864e5;
   while (old.hasNext()) { var f = old.next(); if (f.getDateCreated().getTime() < lim) f.setTrashed(true); }
   if (s.calendar === false) return;
-  var end = Utilities.parseDate(day + ' 23:59', tz, 'yyyy-MM-dd HH:mm').getTime(), start = Utilities.parseDate(day + ' 00:00', tz, 'yyyy-MM-dd HH:mm').getTime();
+  var hour = /^\d\d:\d\d$/.test(s.morning || '') ? s.morning : '08:00';
+  phone_(d, Utilities.parseDate(day + ' ' + hour, tz, 'yyyy-MM-dd HH:mm').getTime());
+}
+
+/** Punët e hapura, me radhë: me vonesë, për sot, pastaj të tjerat (edhe pa afat). */
+function open_(d, now) {
+  var tz = (d.set || {}).tz || Session.getScriptTimeZone(), en = (d.set || {}).lang === 'en';
+  var end = Utilities.parseDate(Utilities.formatDate(new Date(now), tz, 'yyyy-MM-dd') + ' 23:59', tz, 'yyyy-MM-dd HH:mm').getTime();
   var open = Object.keys(d.jobs).map(function (k) { return d.jobs[k]; }).filter(function (j) { return !j.deleted && j.status !== 'out'; });
-  var late = open.filter(function (j) { return j.deadline && j.deadline < start; }), today = open.filter(function (j) { return j.deadline >= start && j.deadline <= end; });
-  if (!open.length) return;
-  var en = s.lang === 'en', hour = /^\d\d:\d\d$/.test(s.morning || '') ? s.morning : '08:00';
-  var rest = open.filter(function (j) { return late.indexOf(j) < 0 && today.indexOf(j) < 0; }).sort(function (a, b) { return (a.deadline || 9e15) - (b.deadline || 9e15) || (b.createdAt || 0) - (a.createdAt || 0); });
-  var all = late.concat(today, rest); // edhe punet pa afat
-  var title = (en ? open.length + ' open jobs' : open.length + (open.length === 1 ? ' punë e hapur' : ' punë të hapura')) + (late.length ? ', ' + late.length + (en ? ' overdue' : ' me vonesë') : '') + (today.length ? ', ' + today.length + (en ? ' due today' : ' për sot') : '') + ': ' + all.slice(0, 4).map(function (j) { return j.title; }).join(', ') + (all.length > 4 ? ' +' + (all.length - 4) : '');
-  var line = function (j) { return '• ' + j.title + (j.client ? ', ' + j.client : ''); };
+  open.sort(function (a, b) { return (a.deadline || 9e15) - (b.deadline || 9e15) || (b.createdAt || 0) - (a.createdAt || 0); });
+  var late = open.filter(function (j) { return j.deadline && j.deadline < now; }), today = open.filter(function (j) { return j.deadline >= now && j.deadline <= end; }), rest = open.filter(function (j) { return !j.deadline || j.deadline > end; });
+  var title = (en ? open.length + (open.length === 1 ? ' open job' : ' open jobs') : open.length + (open.length === 1 ? ' punë e hapur' : ' punë të hapura')) + (late.length ? ', ' + late.length + (en ? ' overdue' : ' me vonesë') : '') + (today.length ? ', ' + today.length + (en ? ' due today' : ' për sot') : '');
+  return { all: open, late: late, today: today, rest: rest, title: title, tz: tz, en: en, names: open.slice(0, 4).map(function (j) { return j.title; }).join(', ') + (open.length > 4 ? ' +' + (open.length - 4) : '') };
+}
+
+/** Një njoftim në telefon në orën "at". I vjetri fshihet, që kalendari të mos mbushet. */
+function phone_(d, at) {
+  var p = PropertiesService.getScriptProperties(), old = p.getProperty('sumEv'), o = open_(d, at), cal = calendar_();
+  if (old) { try { var x = cal.getEventById(old); if (x) x.deleteEvent(); } catch (y) {} p.deleteProperty('sumEv'); }
+  if (!o.all.length) return;
   // njoftimi del 5 minuta para ngjarjes, prandaj ngjarja vihet 5 minuta pas orës së zgjedhur
-  var t = new Date(Utilities.parseDate(day + ' ' + hour, tz, 'yyyy-MM-dd HH:mm').getTime() + 3e5);
-  var ev = calendar_().createEvent(title, t, new Date(t.getTime() + 9e5), { description: all.map(line).join('\n') });
-  ev.removeAllReminders(); ev.addPopupReminder(5);
+  var ev = cal.createEvent(o.title + ': ' + o.names, new Date(at + 3e5), new Date(at + 12e5), { description: o.all.map(function (j) { return '• ' + j.title + (j.client ? ', ' + j.client : ''); }).join('\n') });
+  ev.removeAllReminders(); ev.addPopupReminder(5); p.setProperty('sumEv', ev.getId());
+}
+
+/** Oraret nga Cilësimet, të ruajtura shkurt që kontrolli çdo 5 minuta të jetë i lehtë. */
+function plan_(set) {
+  var s = set || {}, p = PropertiesService.getScriptProperties(), ok = function (h) { return /^\d\d:\d\d$/.test(h || ''); }, min = function (h) { return Number(h.slice(0, 2)) * 60 + Number(h.slice(3)); }, p2 = function (n) { return (n < 10 ? '0' : '') + n; };
+  var every = s.remEvery == null ? 2 : Number(s.remEvery), a = min(ok(s.workStart) ? s.workStart : '08:00'), b = min(ok(s.workEnd) ? s.workEnd : '18:00'), m = min(ok(s.morning) ? s.morning : '08:00'), phone = [];
+  if (every > 0 && s.calendar !== false) for (var t = a; t <= b; t += every * 60) if (t > m + 45) phone.push(p2(Math.floor(t / 60)) + ':' + p2(t % 60));
+  var mail = s.emailOn ? (s.emailTimes || []).filter(ok).filter(function (h, i, L) { return L.indexOf(h) === i; }).slice(0, 12) : [];
+  var old = JSON.parse(p.getProperty('plan') || 'null'), pl = { tz: s.tz || '', phone: phone, mail: mail, since: old && String(old.mail) === String(mail) ? old.since : Date.now() };
+  p.setProperty('plan', JSON.stringify(pl)); return pl;
+}
+
+/** Çdo 5 minuta: a ka ardhur ora për një kujtesë? */
+function kontrollo() { kontrollo_(Date.now()); }
+function kontrollo_(now) {
+  var p = PropertiesService.getScriptProperties(), pl = JSON.parse(p.getProperty('plan') || 'null') || plan_(read_().set);
+  var tz = pl.tz || Session.getScriptTimeZone(), day = Utilities.formatDate(new Date(now), tz, 'yyyy-MM-dd'), sent = JSON.parse(p.getProperty('sent') || '{}'), d = null;
+  if (sent.day !== day) sent = { day: day };
+  var at = function (h) { return Utilities.parseDate(day + ' ' + h, tz, 'yyyy-MM-dd HH:mm').getTime(); };
+  var mark = function (k) { sent[k] = 1; p.setProperty('sent', JSON.stringify(sent)); };
+  // telefoni: ngjarja vihet rreth 25 minuta përpara, që kalendari i telefonit të ketë kohë ta marrë
+  var ph = pl.phone.filter(function (h) { var w = at(h) - now; return w > 5 * 6e4 && w <= 27 * 6e4 && !sent['t' + h]; })[0];
+  // emaili: sapo vjen ora
+  var due = pl.mail.filter(function (h) { var t = at(h); return now >= t && now - t < 18e5 && t > pl.since && !sent['e' + h]; });
+  if (!ph && !due.length) return;
+  d = read_();
+  if (due.length) { mail_(d, now, false); due.forEach(function (h) { mark('e' + h); }); }
+  if (ph) { phone_(d, at(ph)); mark('t' + ph); }
+}
+
+/** Emaili me punët e hapura. Pa punë të hapura nuk dërgohet asgjë (përveç provës). */
+function mail_(d, now, test) {
+  var s = d.set || {}, o = open_(d, now), en = o.en, h = function (x) { return String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+  if (!o.all.length && !test) return;
+  var to = /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(s.emailTo || '') ? s.emailTo : Session.getEffectiveUser().getEmail();
+  var f = function (t, p) { return Utilities.formatDate(new Date(t), o.tz, p); }, G = [[en ? 'Overdue' : 'Me vonesë', o.late, '#c4202e'], [en ? 'Due today' : 'Për sot', o.today, '#c23c00'], [en ? 'Other open jobs' : 'Të tjera të hapura', o.rest, '#15171c']].filter(function (g) { return g[1].length; });
+  var row = function (j) {
+    var dl = j.deadline ? (f(j.deadline, 'dd.MM') + ' ' + f(j.deadline, 'HH:mm')) : (en ? 'No deadline' : 'Pa afat');
+    return '<tr><td style="padding:11px 0;border-top:1px solid #e3e6ee"><b style="font-size:16px">' + h(j.title) + '</b>' + (j.priority === 'urgent' ? ' <b style="color:#c4202e;font-size:13px">' + (en ? 'Urgent' : 'Urgjent') + '</b>' : '') + '<br><span style="color:#525866;font-size:14px">' + h([j.client, j.qty, (en ? 'added ' : 'shtuar ') + f(j.createdAt || now, 'dd.MM')].filter(String).filter(Boolean).join(', ')) + '</span></td><td align="right" valign="top" style="padding:12px 0 0 12px;border-top:1px solid #e3e6ee;white-space:nowrap;font-size:14px;color:' + (j.deadline && j.deadline < now ? '#c4202e;font-weight:bold' : '#525866') + '">' + dl + '</td></tr>';
+  };
+  var html = '<div style="font-family:Segoe UI,Roboto,Arial,sans-serif;color:#15171c;max-width:560px"><h2 style="margin:0 0 4px;font-size:21px">' + h(o.title) + '</h2>' + G.map(function (g) { return '<p style="margin:20px 0 6px;font-weight:bold;color:' + g[2] + '">' + g[0] + ' (' + g[1].length + ')</p><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse">' + g[1].map(row).join('') + '</table>'; }).join('') +
+    (/^https:\/\/[^\s"<>]+$/.test(s.app || '') ? '<p style="margin:24px 0"><a href="' + h(s.app) + '" style="background:#e8500f;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:22px;display:inline-block">' + (en ? 'Open JobTrack' : 'Hap JobTrack') + '</a></p>' : '') + '<p style="color:#525866;font-size:12.5px">' + (en ? 'Change the times in JobTrack, Settings.' : 'Oraret ndryshohen te JobTrack, Cilësimet.') + '</p></div>';
+  var text = o.title + '\n\n' + o.all.map(function (j) { return '- ' + j.title + (j.client ? ', ' + j.client : ''); }).join('\n');
+  MailApp.sendEmail({ to: to, name: 'JobTrack', subject: (test ? (en ? 'Test: ' : 'Provë: ') : '') + o.title + ' (' + f(now, 'dd.MM') + ' ' + f(now, 'HH:mm') + ')', body: text, htmlBody: html });
 }

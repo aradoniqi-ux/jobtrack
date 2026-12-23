@@ -140,6 +140,8 @@ main{height:100%;overflow-y:auto;overflow-x:hidden;padding:0 24px 24px 0;scrollb
 .qr{background:#fff;border-radius:18px;padding:12px;width:200px;margin:12px 0}.qr svg{display:block;width:100%;height:auto}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .sw{display:flex;align-items:center;gap:12px;margin:12px 0;font-weight:500}.sw input{appearance:none;width:48px;height:29px;border-radius:15px;background:var(--fill);position:relative;transition:.25s;flex:none;margin:0;cursor:pointer}.sw input::after{content:"";position:absolute;width:23px;height:23px;border-radius:50%;background:#fff;top:3px;left:3px;box-shadow:0 1px 4px #0005;transition:.25s var(--ez)}.sw input:checked{background:#1ca34d}.sw input:checked::after{left:22px}
+/* email times */
+.mt{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:0 12px}
 /* form */
 .in{width:100%;height:48px;border-radius:16px;border:1.5px solid var(--line);background:light-dark(#fff,#ffffff0d);padding:0 16px;font-size:16px;outline:0;transition:border-color .2s}
 textarea.in{height:auto;padding:12px 16px;resize:vertical}select.in option{background:light-dark(#fff,#1a1c22)}.in:focus{border-color:#ff7a2e}

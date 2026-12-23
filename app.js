@@ -27,7 +27,7 @@ const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const longDate = x => { const d = new Date(x); return cap(WD[lang][d.getDay()]) + ', ' + d.getDate() + ' ' + MON[lang][d.getMonth()]; };
 const shortDate = x => { const d = new Date(x); return d.getDate() + ' ' + MON[lang][d.getMonth()].slice(0, 3); };
 const dayName = x => { const n = dayN(x, Date.now()); return n === 0 ? t('Sot', 'Today') : n === 1 ? t('Nesër', 'Tomorrow') : n === -1 ? t('Dje', 'Yesterday') : n > 1 && n < 7 ? cap(WD[lang][new Date(x).getDay()]) : shortDate(x); };
-const IC = { home: 'M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z', jobs: 'M9 3h6v3H9zM7 4.5H5V21h14V4.5h-2M8.5 11h7M8.5 15h5', cal: 'M4 6h16v15H4zM4 10.5h16M8 3v5M16 3v5', cl: 'M12 11.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4.5 3.5-7 8-7s8 2.5 8 7', bell: 'M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4', set: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4', paste: 'M9 3h6v4H9zM7 5H5v16h14V5h-2M9 12h6M9 16h4', plus: 'M12 5v14M5 12h14', xl: 'M12 4v11M7.500 11l4.500 4.500 4.500-4.500M4 20h16', ok: 'M5 12.500l4.500 4.500L19 7.500', cloud: 'M7 18a4.500 4.500 0 0 1-.5-9A6 6 0 0 1 18 10a4 4 0 0 1 0 8z', srch: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4', l: 'M14 6l-6 6 6 6', r: 'M10 6l6 6-6 6', inn: 'M12 3v11M7.500 10l4.500 4.500 4.500-4.500M4 15v5h16v-5', out: 'M12 14.500V3.500M7.500 8 12 3.500 16.500 8M4 15v5h16v-5', clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2', box: 'M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8', x: 'M6 6l12 12M18 6 6 18', clip: 'M20 11l-8.500 8.500a5 5 0 0 1-7-7L13 4a3.300 3.300 0 0 1 4.700 4.700l-8.500 8.500a1.700 1.700 0 0 1-2.400-2.400L14 7.500' };
+const IC = { mail: 'M4 6h16v13H4zM4 7l8 6 8-6', home: 'M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z', jobs: 'M9 3h6v3H9zM7 4.5H5V21h14V4.5h-2M8.5 11h7M8.5 15h5', cal: 'M4 6h16v15H4zM4 10.5h16M8 3v5M16 3v5', cl: 'M12 11.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4.5 3.5-7 8-7s8 2.5 8 7', bell: 'M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4', set: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4', paste: 'M9 3h6v4H9zM7 5H5v16h14V5h-2M9 12h6M9 16h4', plus: 'M12 5v14M5 12h14', xl: 'M12 4v11M7.500 11l4.500 4.500 4.500-4.500M4 20h16', ok: 'M5 12.500l4.500 4.500L19 7.500', cloud: 'M7 18a4.500 4.500 0 0 1-.5-9A6 6 0 0 1 18 10a4 4 0 0 1 0 8z', srch: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4', l: 'M14 6l-6 6 6 6', r: 'M10 6l6 6-6 6', inn: 'M12 3v11M7.500 10l4.500 4.500 4.500-4.500M4 15v5h16v-5', out: 'M12 14.500V3.500M7.500 8 12 3.500 16.500 8M4 15v5h16v-5', clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2', box: 'M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8', x: 'M6 6l12 12M18 6 6 18', clip: 'M20 11l-8.500 8.500a5 5 0 0 1-7-7L13 4a3.300 3.300 0 0 1 4.700 4.700l-8.500 8.500a1.700 1.700 0 0 1-2.400-2.400L14 7.500' };
 const ic = n => '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="' + IC[n] + '"/></svg>';
 const tile = (n, c) => '<span class="tile ' + c + '">' + ic(n) + '</span>';
 const PAL = ['orange', 'blue', 'green', 'teal', 'purple', 'pink'];
@@ -41,7 +41,7 @@ const SRC = { whatsapp: ['WhatsApp', 'WhatsApp'], viber: ['Viber', 'Viber'], ema
 
 /* ===== data ===== */
 const COL = ['jobs', 'clients', 'todos'];
-const DEF = { remEvery: 2, remBefore: 60, workStart: '08:00', workEnd: '18:00', morning: '08:00', calendar: true, sound: true, lang: 'sq', updatedAt: 0 };
+const DEF = { remEvery: 2, remBefore: 60, workStart: '08:00', workEnd: '18:00', morning: '08:00', calendar: true, sound: true, emailOn: false, emailTo: '', emailTimes: ['09:00', '13:00', '16:00'], lang: 'sq', updatedAt: 0 };
 const S = { set: { ...DEF, ...LS.get('set', {}) } };
 for (const c of COL) S[c] = new Map(LS.get(c, []).map(r => [r.id, r]));
 const live = c => [...S[c].values()].filter(r => !r.deleted);
@@ -62,7 +62,7 @@ function put(c, r) {
 }
 const del = (c, r) => put(c, { ...r, deleted: true });
 function saveSet(o) {
-  Object.assign(S.set, o, { updatedAt: Date.now(), lang, tz: Intl.DateTimeFormat().resolvedOptions().timeZone });
+  Object.assign(S.set, o, { updatedAt: Date.now(), lang, app: location.origin + location.pathname, tz: Intl.DateTimeFormat().resolvedOptions().timeZone });
   if (api) { dirty.set = 1; queueSync(); }
   persist();
 }
@@ -88,6 +88,7 @@ async function doSync() {
     for (const c in sent) for (const i in sent[c]) if (S[c].get(i)?.updatedAt === sent[c][i]) delete dirty[c][i];
     if (ch.set && S.set.updatedAt === setAt) delete dirty.set;
     if (was && r.store !== was) markAll();       // the Drive file was replaced: send everything we have
+    { const o = LS.get('srv', null), v = r.ready >= 6 && r.v >= 6 ? 6 : r.v >= 6 ? 5 : 1; if (o !== v) { LS.set('srv', v); mailUI(); } }
     LS.set('store', r.store); rev = r.rev; let n = 0;
     for (const c of COL) for (const x of r[c] || []) { const o = S[c].get(x.id); if (!o || (x.updatedAt || 0) > (o.updatedAt || 0)) { S[c].set(x.id, x); n++; } }
     if (r.set && (r.set.updatedAt || 0) > (S.set.updatedAt || 0)) { S.set = { ...DEF, ...r.set }; n++; }
@@ -235,6 +236,15 @@ function todoV() {
 }
 const sel = (id, opts, v) => '<select class="in" id="' + id + '">' + opts.map(([k, l]) => '<option value="' + k + '"' + (String(k) === String(v) ? ' selected' : '') + '>' + l + '</option>').join('') + '</select>';
 const sw = (id, l, v) => '<label class="sw"><input type="checkbox" id="' + id + '"' + (v ? ' checked' : '') + '>' + l + '</label>';
+/* the email card: on or off, how many a day, and at what time */
+function mailCard() {
+  const s = S.set, T = s.emailTimes || [], v = LS.get('srv', 1), old = api && v < 6;
+  return '<h2>' + tile('mail', 'orange') + t('Kujtesa me email', 'Email reminder') + '</h2><p>' + t('Merr një email me të gjitha punët e hapura, edhe kur JobTrack është i mbyllur.', 'Get an email with all open jobs, even when JobTrack is closed.') + '</p>' +
+    (!api ? '<p class="bad">' + t('Së pari lidhe Google Drive.', 'Connect Google Drive first.') + '</p>' : old ? '<p class="bad">' + (v === 5 ? t('Edhe një hap: te script.google.com zgjidh “fillo”, shtyp Run dhe prano lejet.', 'One more step: at script.google.com choose “fillo”, click Run and accept the permissions.') : t('Së pari përditëso skriptin e Google (Kodi.gs).', 'Update the Google script (Kodi.gs) first.')) + '</p>' : '') +
+    sw('sMail', t('Dërgo email', 'Send emails'), s.emailOn) +
+    (s.emailOn ? '<label class="f"><span>' + t('Sa herë në ditë', 'Times a day') + '</span>' + sel('sMailN', Array.from({ length: 8 }, (_, i) => [i + 1, i + 1]), T.length) + '</label><div class="mt">' + T.map((x, i) => '<label class="f"><span>' + t('Ora ', 'Time ') + (i + 1) + '</span><input class="in" type="time" data-mt="' + i + '" value="' + esc(x) + '"></label>').join('') + '</div><label class="f"><span>' + t('Emaili', 'Email address') + '</span><input class="in" id="sMailTo" type="email" autocomplete="email" value="' + esc(s.emailTo) + '" placeholder="' + t('Bosh: emaili i llogarisë Google', 'Empty: your Google account’s email') + '"></label>' + (api && !old ? '<div class="row"><button class="btn" data-a="mail">' + t('Dërgo një provë', 'Send a test') + '</button></div>' : '') : '');
+}
+function mailUI() { const c = $('#mailCard'); if (c && !c.contains(document.activeElement)) c.innerHTML = mailCard(); }
 function prefsV() {
   $('#sub').textContent = '';
   const s = S.set, seg = (id, o, v) => '<div class="seg" id="' + id + '" style="margin-bottom:12px">' + o.map(([k, l]) => '<button data-k="' + k + '" class="' + (k === v ? 'on' : '') + '">' + l + '</button>').join('') + '</div>';
@@ -242,7 +252,8 @@ function prefsV() {
     : '<p>' + t('Ngjit dy gjërat që të jep Google. Hapat janë te udhëzimi.', 'Paste the two things Google gives you. The steps are in the guide.') + '</p><label class="f"><span>' + t('Adresa (Web app URL)', 'Address (Web app URL)') + '</span><input class="in" id="cUrl" autocomplete="off" placeholder="https://script.google.com/…/exec"></label><label class="f"><span>' + t('Çelësi', 'Key') + '</span><input class="in" id="cKey" type="password" autocomplete="off"></label><div class="row"><button class="btn cta" data-a="link">' + t('Lidhe', 'Connect') + '</button><span class="bad" id="connMsg"></span></div>';
   return '<div class="pf"><div class="card"><h2>' + tile('cloud', 'green') + 'Google Drive</h2>' + drive + '</div>' +
   '<div class="card"><h2>' + tile('bell', 'redg') + t('Njoftimet', 'Notifications') + '</h2><div class="two"><label class="f"><span>' + t('Para afatit', 'Before the deadline') + '</span>' + sel('sBefore', [[0, t('Jo', 'No')], [30, '30 min'], [60, t('1 orë', '1 hour')], [120, t('2 orë', '2 hours')], [1440, t('1 ditë', '1 day')]], s.remBefore) + '</label><label class="f"><span>' + t('Kujtoji të hapurat', 'Remind of open jobs') + '</span>' + sel('sEvery', [[0, t('Jo', 'No')], [1, t('Çdo 1 orë', 'Every hour')], [2, t('Çdo 2 orë', 'Every 2 hours')], [4, t('Çdo 4 orë', 'Every 4 hours')]], s.remEvery) + '</label></div><div class="two"><label class="f"><span>' + t('Puna fillon', 'Work starts') + '</span><input class="in" type="time" id="sStart" value="' + esc(s.workStart) + '"></label><label class="f"><span>' + t('Puna mbaron', 'Work ends') + '</span><input class="in" type="time" id="sEnd" value="' + esc(s.workEnd) + '"></label></div>' +
-  '<label class="f"><span>' + t('Përmbledhja e mëngjesit në telefon', 'Morning summary on the phone') + '</span><input class="in" type="time" id="sMorning" min="06:30" value="' + esc(s.morning) + '"></label>' + sw('sCal', t('Në telefon përmes Google Calendar', 'On the phone through Google Calendar'), s.calendar !== false) + sw('sSound', t('Me zë', 'With sound'), s.sound) + '<div class="row"><button class="btn" data-a="testrem">' + t('Provo', 'Test') + '</button><button class="btn" id="permBtn" data-a="perm" hidden></button></div></div>' +
+  '<label class="f"><span>' + t('Përmbledhja e parë në telefon', 'First summary on the phone') + '</span><input class="in" type="time" id="sMorning" min="06:30" value="' + esc(s.morning) + '"></label>' + sw('sCal', t('Në telefon përmes Google Calendar', 'On the phone through Google Calendar'), s.calendar !== false) + sw('sSound', t('Me zë', 'With sound'), s.sound) + '<div class="row"><button class="btn" data-a="testrem">' + t('Provo', 'Test') + '</button><button class="btn" id="permBtn" data-a="perm" hidden></button></div></div>' +
+  '<div class="card" id="mailCard">' + mailCard() + '</div>' +
   '<div class="card"><h2>' + tile('set', 'purple') + t('Pamja', 'Look') + '</h2>' + seg('sMode', [['auto', 'Auto'], ['light', t('E çelët', 'Light')], ['dark', t('E errët', 'Dark')]], mode) + seg('sLang', [['sq', 'Shqip'], ['en', 'English']], lang) + sw('sLite', t('Pa xham dhe lëvizje (për PC të ngadalta)', 'No glass or motion (for slow PCs)'), LS.get('lite', false)) + '</div>' +
   '<div class="card"><h2>' + tile('box', 'blue') + t('Kopje rezervë', 'Backup') + '</h2><p>' + live('jobs').length + t(' punë, ', ' jobs, ') + live('clients').length + t(' klientë.', ' clients.') + (api ? t(' Çdo mëngjes ruhet edhe një kopje në Drive, për 30 ditë.', ' A copy is also kept in Drive every morning, for 30 days.') : '') + '</p><div class="row"><button class="btn" data-a="backup">' + t('Shkarko', 'Download') + '</button><label class="btn">' + t('Ktheje nga skedari', 'Restore from file') + '<input type="file" id="restore" accept=".json" hidden></label></div>' + (live('jobs').some(j => j.demo) ? '<div class="row" style="margin-top:10px"><button class="btn red" data-a="undemo">' + t('Hiq shembujt', 'Remove the examples') + '</button></div>' : live('jobs').length ? '' : '<div class="row" style="margin-top:10px"><button class="btn" data-a="demo">' + t('Provo me shembuj', 'Try with examples') + '</button></div>') + '</div></div>';
 }
@@ -531,6 +542,7 @@ async function qr() { if (!window.qrcode) await script('qrcode.js'); const q = q
 
 /* ===== events ===== */
 const ACT = {
+  async mail() { const b = $('[data-a=mail]'); b.disabled = true; try { await doSync(); await call({ action: 'mail' }); toast(t('Emaili u dërgua', 'Email sent')); } catch (e) { toast(t('Emaili nuk u dërgua', 'The email was not sent') + (['net', 'offline'].includes(e.message) ? '' : ': ' + e.message)); } b.disabled = false; },
   xl: () => xlSheet(), paste: () => pasteBox(), find: () => { location.hash = 'jobs'; setTimeout(() => $('#q').focus(), 60); }, new: () => edit(null), newclient: () => clientSheet('', true), sync: () => queueSync(0), qr: () => qr().catch(() => toast(t('Kodi nuk u shfaq', 'The code did not show'))), testrem: () => alertC('JobTrack', t('Kujtesat punojnë.', 'Reminders work.'), 'bell', 'green', [], 'test'), perm, demo,
   undemo: () => { for (const c of COL) live(c).filter(x => x.demo).forEach(x => del(c, x)); toast(t('Shembujt u hoqën', 'Examples removed')); route(); },
   async link() { $('#connMsg').textContent = t('Duke u lidhur…', 'Connecting…'); try { await connect($('#cUrl').value, $('#cKey').value); toast(t('U lidh me Google Drive', 'Connected to Google Drive')); route(); } catch (e) { if ($('#connMsg')) $('#connMsg').textContent = e.message; } },
@@ -604,6 +616,13 @@ $('#view').addEventListener('submit', e => { if (e.target.id === 'qForm') { e.pr
 $('#view').addEventListener('click', e => { const b = e.target.closest('#sMode button,#sLang button'); if (!b) return; if (b.parentElement.id === 'sMode') return setLook(b.dataset.k, b); lang = b.dataset.k; LS.set('lang', lang); saveSet({}); words(); route(); });
 $('#view').addEventListener('change', async e => {
   const x = e.target, m = { sBefore: ['remBefore', +x.value], sEvery: ['remEvery', +x.value], sStart: ['workStart', x.value], sEnd: ['workEnd', x.value], sMorning: ['morning', x.value], sCal: ['calendar', x.checked], sSound: ['sound', x.checked] }[x.id];
+  if (x.id === 'sMail') { saveSet({ emailOn: x.checked }); $('#mailCard').innerHTML = mailCard(); return $('#sMail').focus(); }
+  if (x.id === 'sMailN') {
+    const T = [...S.set.emailTimes], n = +x.value; while (T.length < n) { const h = T.length ? Math.max(...T.map(z => +z.slice(0, 2))) + 1 : 9; let k = h < 22 ? h : 7; while (T.includes(p2(k) + ':00')) k++; T.push(p2(k) + ':00'); }
+    saveSet({ emailTimes: T.slice(0, n) }); $('#mailCard').innerHTML = mailCard(); return $('#sMailN').focus();
+  }
+  if (x.dataset.mt != null) { if (!x.value) return; const T = [...S.set.emailTimes]; T[+x.dataset.mt] = x.value; return saveSet({ emailTimes: T }); }
+  if (x.id === 'sMailTo') { const v = x.value.trim(); if (v && !/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(v)) { shake(x); return toast(t('Emaili nuk duket i saktë', 'That email does not look right')); } return saveSet({ emailTo: v }); }
   if (m) return m[1] === '' ? 0 : saveSet({ [m[0]]: m[1] }); if (x.id === 'sLite') { LS.set('lite', x.checked); return look(); }
   if (x.id === 'restore' && x.files[0]) { try { const d = JSON.parse(await x.files[0].text()); let n = 0; for (const c of COL) for (const r of Array.isArray(d[c]) ? d[c] : Object.values(d[c] || {})) if (r?.id && !r.deleted && !(c === 'jobs' && !ST[r.status])) { put(c, r); n++; } toast(n + t(' u kthyen', ' restored')); route(); } catch (z) { toast(t('Skedari nuk lexohet', 'The file cannot be read')); } }
 });

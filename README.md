@@ -9,7 +9,7 @@ You do this once. About 15 minutes, on the PC, signed in to the Google account w
 1. Open **script.google.com** and click **New project**. Name it `JobTrack`.
 2. Delete everything in the editor. Open `google/Kodi.gs` from this folder with Notepad, copy all of it, paste it there and press **Ctrl+S**.
 3. At the top, choose the function **fillo** and click **Run**.
-4. Google asks for permission. Because this is your own private script, it says *"Google hasn't verified this app"*. Click **Advanced → Go to JobTrack → Allow**. It needs Drive (to keep your jobs) and Calendar (for the phone notifications).
+4. Google asks for permission. Because this is your own private script, it says *"Google hasn't verified this app"*. Click **Advanced → Go to JobTrack → Allow**. Tick every box: Drive (to keep your jobs), Calendar (phone notifications) and email (the email reminder, sent from your own account).
 5. In the **Execution log** below you see `ÇELËSI / KEY:` and a long code. Copy it somewhere safe.
 6. Click **Deploy → New deployment**. Click the gear and choose **Web app**. Set:
    - Execute as: **Me**
@@ -44,6 +44,11 @@ PC notifications come while JobTrack is open. It can be minimized.
 
 Now in WhatsApp or Viber: hold a message, tap **Share**, choose **JobTrack**. The job is filled in for you.
 
+## Reminders when JobTrack is closed
+
+- **Phone:** a Google Calendar notification with all open jobs, in the morning and then every 2 hours during work time. Change it in *Cilësimet → Njoftimet* (*Kujtoji të hapurat*, *Puna fillon*, *Puna mbaron*).
+- **Email:** *Cilësimet → Kujtesa me email*. Turn it on, choose how many a day and the time of each. An email can come up to about 5 minutes after the time. No open jobs, no email.
+
 ## Where things are
 
 Google Drive, folder **JobTrack**:
@@ -54,7 +59,7 @@ Google Drive, folder **JobTrack**:
 ## Updating to a new version
 
 1. On GitHub: **Add file → Upload files**, drag in everything from the new folder, **Commit changes**. After 1–2 minutes close JobTrack and open it again (twice if it still looks old). Your jobs stay.
-2. If you already did part 1: open the script again, replace all of it with the new `google/Kodi.gs` and press **Ctrl+S**. Then *Deploy → Manage deployments → pencil → Version: New version → Deploy*. The address and the key stay the same.
+2. If you already did part 1: open the script again, replace all of it with the new `google/Kodi.gs` and press **Ctrl+S**. Choose the function **fillo**, click **Run** and accept the permissions (the key stays the same). Then *Deploy → Manage deployments → pencil → Version: New version → Deploy*. The address and the key stay the same.
 
 ## If something goes wrong
 
