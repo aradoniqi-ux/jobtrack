@@ -63,7 +63,14 @@
     <label class="f"><span data-en="Quantity / sizes">Sasia / masat</span><input class="in" id="jQty"></label>
     <div class="dl" id="dlBox">
       <label class="dlh"><span class="tile teal" id="dlTile" data-i="clock"></span><span><b data-en="Has a deadline">Ka afat</b><small id="dlHint"></small></span><span class="sw"><input type="checkbox" id="jHas"></span></label>
-      <div id="dlIn" hidden><input class="in" id="jDeadline" type="datetime-local" aria-label="Afati"><div class="chips" id="dq"></div></div>
+      <div id="dlIn" hidden>
+        <div class="ph"><input class="in" id="jDeadline" type="datetime-local" aria-label="Afati"><div class="chips" id="dq"></div></div>
+        <div class="pc" id="dt">
+          <div class="dtr"><div class="dtd"><span class="dtl" data-en="Date">Data</span><button type="button" class="dtb" id="dtD" aria-expanded="false"><i data-i="cal"></i><b></b></button></div>
+          <div><span class="dtl" data-en="Time">Ora</span><div class="dtt"><div class="tn" data-u="h"><input id="dtH" type="text" inputmode="numeric" autocomplete="off"><button type="button" tabindex="-1" data-st="1"></button><button type="button" tabindex="-1" data-st="-1"></button></div><span>:</span><div class="tn" data-u="m"><input id="dtM" type="text" inputmode="numeric" autocomplete="off"><button type="button" tabindex="-1" data-st="1"></button><button type="button" tabindex="-1" data-st="-1"></button></div></div></div></div>
+          <div id="dtC" hidden></div><div class="chips" id="dtQ"></div><div class="chips" id="dtT"></div>
+        </div>
+      </div>
     </div>
     <div class="f"><span data-en="Status">Statusi</span><div class="seg" id="jStatus"></div></div>
     <div class="two">

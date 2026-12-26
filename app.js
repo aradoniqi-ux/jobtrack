@@ -27,7 +27,7 @@ const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const longDate = x => { const d = new Date(x); return cap(WD[lang][d.getDay()]) + ', ' + d.getDate() + ' ' + MON[lang][d.getMonth()]; };
 const shortDate = x => { const d = new Date(x); return d.getDate() + ' ' + MON[lang][d.getMonth()].slice(0, 3); };
 const dayName = x => { const n = dayN(x, Date.now()); return n === 0 ? t('Sot', 'Today') : n === 1 ? t('Nesër', 'Tomorrow') : n === -1 ? t('Dje', 'Yesterday') : n > 1 && n < 7 ? cap(WD[lang][new Date(x).getDay()]) : shortDate(x); };
-const IC = { bolt: 'M13 3L5 14h6l-1 7 8-11h-6z', mail: 'M4 6h16v13H4zM4 7l8 6 8-6', home: 'M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z', jobs: 'M9 3h6v3H9zM7 4.5H5V21h14V4.5h-2M8.5 11h7M8.5 15h5', cal: 'M4 6h16v15H4zM4 10.5h16M8 3v5M16 3v5', cl: 'M12 11.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4.5 3.5-7 8-7s8 2.5 8 7', bell: 'M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4', set: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4', paste: 'M9 3h6v4H9zM7 5H5v16h14V5h-2M9 12h6M9 16h4', plus: 'M12 5v14M5 12h14', xl: 'M12 4v11M7.500 11l4.500 4.500 4.500-4.500M4 20h16', ok: 'M5 12.500l4.500 4.500L19 7.500', cloud: 'M7 18a4.500 4.500 0 0 1-.5-9A6 6 0 0 1 18 10a4 4 0 0 1 0 8z', srch: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4', l: 'M14 6l-6 6 6 6', r: 'M10 6l6 6-6 6', inn: 'M12 3v11M7.500 10l4.500 4.500 4.500-4.500M4 15v5h16v-5', out: 'M12 14.500V3.500M7.500 8 12 3.500 16.500 8M4 15v5h16v-5', clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2', box: 'M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8', x: 'M6 6l12 12M18 6 6 18', clip: 'M20 11l-8.500 8.500a5 5 0 0 1-7-7L13 4a3.300 3.300 0 0 1 4.700 4.700l-8.500 8.500a1.700 1.700 0 0 1-2.400-2.400L14 7.500' };
+const IC = { up: 'M6 15l6-6 6 6', dn: 'M6 9l6 6 6-6', bolt: 'M13 3L5 14h6l-1 7 8-11h-6z', mail: 'M4 6h16v13H4zM4 7l8 6 8-6', home: 'M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z', jobs: 'M9 3h6v3H9zM7 4.5H5V21h14V4.5h-2M8.5 11h7M8.5 15h5', cal: 'M4 6h16v15H4zM4 10.5h16M8 3v5M16 3v5', cl: 'M12 11.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4.5 3.5-7 8-7s8 2.5 8 7', bell: 'M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4', set: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4', paste: 'M9 3h6v4H9zM7 5H5v16h14V5h-2M9 12h6M9 16h4', plus: 'M12 5v14M5 12h14', xl: 'M12 4v11M7.500 11l4.500 4.500 4.500-4.500M4 20h16', ok: 'M5 12.500l4.500 4.500L19 7.500', cloud: 'M7 18a4.500 4.500 0 0 1-.5-9A6 6 0 0 1 18 10a4 4 0 0 1 0 8z', srch: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4', l: 'M14 6l-6 6 6 6', r: 'M10 6l6 6-6 6', inn: 'M12 3v11M7.500 10l4.500 4.500 4.500-4.500M4 15v5h16v-5', out: 'M12 14.500V3.500M7.500 8 12 3.500 16.500 8M4 15v5h16v-5', clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2', box: 'M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8', x: 'M6 6l12 12M18 6 6 18', clip: 'M20 11l-8.500 8.500a5 5 0 0 1-7-7L13 4a3.300 3.300 0 0 1 4.700 4.700l-8.500 8.500a1.700 1.700 0 0 1-2.400-2.400L14 7.500' };
 const ic = n => '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="' + IC[n] + '"/></svg>';
 const tile = (n, c) => '<span class="tile ' + c + '">' + ic(n) + '</span>';
 const PAL = ['orange', 'blue', 'green', 'teal', 'purple', 'pink'];
@@ -314,7 +314,7 @@ let ed = null;
 const setSeg = (id, v) => $$('#' + id + ' button').forEach(b => { b.classList.toggle('on', b.dataset.k === v); b.setAttribute('aria-pressed', b.dataset.k === v); });
 const segV = id => $('#' + id + ' .on')?.dataset.k;
 function edit(job, pre = {}) {
-  ed = { j: job ? { ...job } : { id: uid(), title: '', client: '', phone: '', qty: '', notes: '', message: '', deadline: null, status: 'work', priority: 'normal', source: LS.get('src', 'whatsapp'), files: [], createdAt: Date.now(), ...pre }, isNew: !job, touched: {} };
+  ed = { j: job ? { ...job } : { id: uid(), title: '', client: '', phone: '', qty: '', notes: '', message: '', deadline: null, status: 'work', priority: 'normal', source: LS.get('src', 'whatsapp'), files: [], createdAt: Date.now(), ...pre }, isNew: !job, touched: {} }; dtMon = null;
   const j = ed.j; $('#dTitle').textContent = job ? t('Puna nr. ', 'Job no. ') + (j.nr || '') : t('Punë e re', 'New job'); $('#dDel').hidden = !job;
   fill(j); $('#aiBar').hidden = !j.message || !!job; $('#aiBar').textContent = t('U plotësua nga mesazhi yt. Kontrolloje.', 'Filled in from your message. Please check it.');
   $('#origBox').hidden = !j.message; $('#orig').textContent = j.message || ''; $('#filesBox').hidden = !api && !(j.files || []).length; showFiles();
@@ -327,8 +327,59 @@ function fill(j) {
 }
 function dlUI() {
   const on = $('#jHas').checked; $('#dlBox').classList.toggle('on', on); $('#dlIn').hidden = !on; $('#dlTile').className = 'tile ' + (on ? 'orange' : 'teal');
-  $('#dlHint').textContent = on ? t('Të kujton para afatit', 'Reminds you before the deadline') : t('Mbetet në listë derisa ta kryesh', 'Stays in the list until you finish it');
+const x = on ? fromIn($('#jDeadline').value) : null, dn = x ? dayN(x, Date.now()) : 0;
+  $('#dlHint').textContent = !on ? t('Mbetet në listë derisa ta kryesh', 'Stays in the list until you finish it') : !x ? t('Të kujton para afatit', 'Reminds you before the deadline') : (dn === 0 ? t('Sot', 'Today') : dn === 1 ? t('Nesër', 'Tomorrow') : dn === -1 ? t('Dje', 'Yesterday') : longDate(x)) + t(' në ', ' at ') + hm(x) + (x < Date.now() ? t('. Kjo orë ka kaluar.', '. This time has passed.') : '');
+  $('#dlHint').classList.toggle('bad', !!x && x < Date.now()); dtUI();
   $$('#dq [data-dq]').forEach(b => b.classList.toggle('on', toIn(+b.dataset.dq) === $('#jDeadline').value));
+}
+/* date and time on the PC: type, scroll, arrows or one click. #jDeadline keeps the value; the phone uses its own picker */
+let dtMon = null, dtTyping = null, dtWheel = 0, dtAcc = 0;
+const dtNow = () => fromIn($('#jDeadline').value) || at(1, 17);
+function dtSet(day, h, m) { const o = new Date(dtNow()), d = new Date(day ?? o); d.setHours(h ?? o.getHours(), m ?? o.getMinutes(), 0, 0); $('#jDeadline').value = toIn(d.getTime()); if (ed) ed.touched.jDeadline = 1; dlUI(); }
+function dtStep(u, n) { const d = new Date(dtNow()); if (u === 'h') dtSet(null, (d.getHours() + n + 24) % 24); else { const m = d.getMinutes(); dtSet(null, null, ((n > 0 ? Math.floor(m / 5) + 1 : Math.ceil(m / 5) - 1) * 5 + 60) % 60); } }
+function dtUI() {
+  if (!$('#jHas').checked) { dtMon = null; return; }
+  const x = dtNow(), d = new Date(x), n = Date.now(), sel = ymd(x);
+  $('#dtD b').textContent = longDate(x) + (d.getFullYear() !== new Date(n).getFullYear() ? ' ' + d.getFullYear() : ''); $('#dtD').setAttribute('aria-expanded', !!dtMon);
+  for (const [i, v, l] of [['#dtH', d.getHours(), t('Ora', 'Hour')], ['#dtM', d.getMinutes(), t('Minutat', 'Minutes')]]) { const e = $(i); e.setAttribute('aria-label', l); if (dtTyping !== e) e.value = p2(v); }
+  const Q = [[t('Sot', 'Today'), 0], [t('Nesër', 'Tomorrow'), 1]], mo = (8 - new Date(n).getDay()) % 7 || 7; if (mo > 1) Q.push([cap(WD[lang][1]), mo]); if (mo !== 3) Q.push([t('+3 ditë', '+3 days'), 3]);
+  $('#dtQ').innerHTML = Q.map(([l, k]) => '<button type="button" class="chip' + (ymd(sod(n, k)) === sel ? ' on' : '') + '" data-dd="' + sod(n, k) + '">' + l + '</button>').join('');
+  $('#dtT').innerHTML = [9, 10, 12, 14, 16, 17].map(h => '<button type="button" class="chip' + (hm(x) === p2(h) + ':00' ? ' on' : '') + '" data-dh="' + h + '">' + p2(h) + ':00</button>').join('');
+  const c = $('#dtC'); c.hidden = !dtMon; if (!dtMon) return;
+  const f = new Date(dtMon), y = f.getFullYear(), m = f.getMonth(), s = -((f.getDay() + 6) % 7), N = Math.ceil((new Date(y, m + 1, 0).getDate() - s) / 7) * 7; let o = '';
+  for (let i = 0; i < 7; i++) o += '<span>' + cap(WD[lang][(i + 1) % 7].replace(/^e /, '')).slice(0, 3) + '</span>';
+  for (let i = 0; i < N; i++) { const q = new Date(y, m, 1 + s + i), k = ymd(q.getTime()); o += '<button type="button" class="' + (k === sel ? 'on' : k === ymd(n) ? 'now' : q < sod(n) || q.getMonth() !== m ? 'dim' : '') + '" data-dd="' + q.getTime() + '" aria-label="' + esc(longDate(q.getTime())) + '">' + q.getDate() + '</button>'; }
+  c.innerHTML = '<div class="dch"><b>' + cap(MON[lang][m]) + ' ' + y + '</b><button type="button" class="round" data-mv="-1" aria-label="' + t('Muaji i kaluar', 'Previous month') + '">' + ic('up') + '</button><button type="button" class="round" data-mv="1" aria-label="' + t('Muaji tjetër', 'Next month') + '">' + ic('up') + '</button></div><div class="dcg">' + o + '</div>';
+}
+{
+  const box = $('#dt'); $$('[data-st]', box).forEach(b => { b.innerHTML = ic(b.dataset.st > 0 ? 'up' : 'dn'); b.setAttribute('aria-hidden', 'true'); });
+  box.addEventListener('click', e => {
+    const b = e.target.closest('button'), D = b?.dataset; if (e.target.matches('.tn input')) e.target.select(); if (!b) return;
+    if (b.id === 'dtD') { const d = new Date(dtNow()); dtMon = dtMon ? null : new Date(d.getFullYear(), d.getMonth(), 1).getTime(); dlUI(); if (dtMon) $('#dtC').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+    else if (D.st) dtStep(b.parentNode.dataset.u, +D.st);
+    else if (D.mv) { const d = new Date(dtMon); dtMon = new Date(d.getFullYear(), d.getMonth() + +D.mv, 1).getTime(); dtUI(); }
+    else if (D.dd) { dtMon = null; dtSet(+D.dd); }
+    else if (D.dh) dtSet(null, +D.dh, 0);
+  });
+  // two digits finish the hour and move on to the minutes, so 1430 becomes 14:30 and 930 becomes 09:30
+  box.addEventListener('input', e => {
+    const el = e.target, H = el.id === 'dtH', whole = el.value.match(/^\s*(\d{1,2})\D(\d{1,2})\s*$/) || el.value.match(/^\s*(\d{2})(\d{2})\s*$/);
+    if (whole) { dtTyping = null; return dtSet(null, Math.min(23, +whole[1]), Math.min(59, +whole[2])); }
+    const colon = /\D/.test(el.value), s = el.value.replace(/\D/g, '').slice(0, 2), mx = H ? 23 : 59; dtTyping = el; el.value = s;
+    if (!s) return; if (+s > mx) shake(el.parentNode); dtSet(null, H ? Math.min(mx, +s) : null, H ? null : Math.min(mx, +s));
+    if (s.length === 2 || +s > (H ? 2 : 5) || colon) { dtTyping = null; dtUI(); if (H) $('#dtM').focus(); else el.select(); }
+  });
+  box.addEventListener('focusin', e => { if (e.target.matches('.tn input')) e.target.select(); });
+  box.addEventListener('focusout', () => { if (dtTyping) { dtTyping = null; dtUI(); } });
+  box.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && dtMon) { e.stopPropagation(); dtMon = null; dlUI(); $('#dtD').focus(); }
+    const u = e.target.closest('.tn')?.dataset.u; if (u && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) { e.preventDefault(); dtTyping = null; dtStep(u, e.key === 'ArrowUp' ? 1 : -1); e.target.select(); }
+  });
+  // the wheel changes the time only when it starts there, not when the form scrolls past
+  $('#form').addEventListener('wheel', e => {
+    const n = Date.now(), tn = e.target.closest?.('.tn'), run = n - dtWheel < 350; if (!tn) { dtWheel = n; dtAcc = 0; return; } if (run) { dtWheel = n; return; }
+    e.preventDefault(); dtTyping = null; if (Math.sign(e.deltaY) !== Math.sign(dtAcc)) dtAcc = 0; dtAcc += e.deltaMode ? e.deltaY * 40 : e.deltaY; if (Math.abs(dtAcc) >= 40) { dtStep(tn.dataset.u, dtAcc < 0 ? 1 : -1); dtAcc = 0; }
+  }, { passive: false });
 }
 const read = () => ({ ...ed.j, client: $('#jClient').value.trim().replace(/\s+/g, ' '), phone: $('#jPhone').value.trim(), title: $('#jTitle').value.trim(), qty: $('#jQty').value.trim(), deadline: $('#jHas').checked ? fromIn($('#jDeadline').value) : null, notes: $('#jNotes').value.trim(), source: $('#jSource').value, status: segV('jStatus'), priority: segV('jPrio') });
 function intl(p) { let d = String(p || '').replace(/[^\d+]/g, ''); if (d.startsWith('00')) d = '+' + d.slice(2); else if (d.startsWith('0')) d = '+383' + d.slice(1); else if (d && !d.startsWith('+')) d = '+' + d; return d.length > 8 ? d.slice(1) : ''; }
@@ -351,7 +402,7 @@ function pickC(i) { const c = acL[i]?.c; if (!c) return; $('#jClient').value = c
 function shake(el) { el.focus(); if (!calm.matches) el.animate([{ transform: 'translateX(-7px)' }, { transform: 'translateX(7px)' }, { transform: 'none' }], 240); }
 function save() {
   const j = read(); if (!j.title) { shake($('#jTitle')); toast(t('Shkruaj çfarë duhet bërë', 'Write what needs to be done')); return; }
-  if ($('#jHas').checked && !j.deadline) { shake($('#jDeadline')); toast(t('Zgjidh afatin, ose fike “Ka afat”', 'Choose the deadline, or turn “Has a deadline” off')); return; }
+  if ($('#jHas').checked && !j.deadline) { shake($('#dlIn')); toast(t('Zgjidh afatin, ose fike “Ka afat”', 'Choose the deadline, or turn “Has a deadline” off')); return; }
   const c = findC(j.client); if (c) { j.client = c.name; if (j.phone && !c.phone) put('clients', { ...c, phone: j.phone }); }
   const nw = ed.isNew, old = S.jobs.get(j.id), n = Date.now();
   if (nw) { j.nr = Math.max(0, ...[...S.jobs.values()].map(x => x.nr || 0)) + 1; j.createdAt = n; LS.set('src', j.source); }
