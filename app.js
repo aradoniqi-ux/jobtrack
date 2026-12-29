@@ -317,11 +317,11 @@ let ed = null;
 const setSeg = (id, v) => $$('#' + id + ' button').forEach(b => { b.classList.toggle('on', b.dataset.k === v); b.setAttribute('aria-pressed', b.dataset.k === v); });
 const segV = id => $('#' + id + ' .on')?.dataset.k;
 function edit(job, pre = {}) {
-  ed = { j: job ? { ...job } : { id: uid(), title: '', client: '', phone: '', qty: '', notes: '', message: '', deadline: null, status: 'work', priority: 'normal', source: '', files: [], createdAt: Date.now(), ...pre }, isNew: !job, touched: {} }; jDt.close();
+  ed = { j: job ? { ...job } : { id: uid(), title: '', client: '', phone: '', qty: '', notes: '', message: '', deadline: null, status: 'work', priority: 'normal', source: '', files: [], createdAt: Date.now(), ...pre }, isNew: !job, touched: {}, cr: null }; jDt.close(); jEn.close();
   const j = ed.j; $('#dTitle').textContent = job ? t('Puna nr. ', 'Job no. ') + (j.nr || '') : t('Punë e re', 'New job'); $('#dDel').hidden = !job;
   fill(j); $('#aiBar').hidden = !j.message || !!job; $('#aiBar').textContent = t('U plotësua nga mesazhi yt. Kontrolloje.', 'Filled in from your message. Please check it.');
   $('#origBox').hidden = !j.message; $('#orig').textContent = j.message || ''; $('#filesBox').hidden = !api && !(j.files || []).length; showFiles();
-  $('#dq').innerHTML = quick([[t('Sot 17:00', 'Today 17:00'), at(0, 17)], [t('Nesër 10:00', 'Tomorrow 10:00'), at(1, 10)], [t('Nesër 17:00', 'Tomorrow 17:00'), at(1, 17)], [t('+3 ditë', '+3 days'), at(3, 12)]].filter(x => x[1] > Date.now()), 'dq'); dlUI();
+  $('#dq').innerHTML = quick([[t('Sot 17:00', 'Today 17:00'), at(0, 17)], [t('Nesër 10:00', 'Tomorrow 10:00'), at(1, 10)], [t('Nesër 17:00', 'Tomorrow 17:00'), at(1, 17)], [t('+3 ditë', '+3 days'), at(3, 12)]].filter(x => x[1] > Date.now()), 'dq'); dlUI(); enUI();
   openL($('#drawer')); $('#form').scrollTop = 0; if (!isPhone()) setTimeout(() => $(j.title && !job ? '#jClient' : '#jTitle').focus({ preventScroll: true }), 80);
 }
 function fill(j) {
@@ -337,23 +337,23 @@ function dlUI() {
 }
 /* date and time on the PC: type, scroll, arrows or one click. p is the id prefix, get and set hold the value, area is what scrolls */
 const whenTxt = x => { const n = dayN(x, Date.now()); return (n === 0 ? t('Sot', 'Today') : n === 1 ? t('Nesër', 'Tomorrow') : n === -1 ? t('Dje', 'Yesterday') : longDate(x)) + t(' në ', ' at ') + hm(x) + (x < Date.now() ? t('. Kjo orë ka kaluar.', '. This time has passed.') : ''); };
-function dtMake(box, p, get, set, area) {
+function dtMake(box, p, get, set, area, day) { // day: a past date without a time, for when the job came in
   let mon = null, typing = null, whl = 0, acc = 0;
   const E = k => $('#' + p + k, box), tn = (u, k) => '<div class="tn" data-u="' + u + '"><input id="' + p + k + '" type="text" inputmode="numeric" autocomplete="off">' + [1, -1].map(s => '<button type="button" tabindex="-1" aria-hidden="true" data-st="' + s + '">' + ic(s > 0 ? 'up' : 'dn') + '</button>').join('') + '</div>';
-  box.innerHTML = '<div class="dtr"><div class="dtd"><span class="dtl"></span><button type="button" class="dtb" id="' + p + 'D">' + ic('cal') + '<b></b></button></div><div><span class="dtl"></span><div class="dtt">' + tn('h', 'H') + '<span>:</span>' + tn('m', 'M') + '</div></div></div><div class="dtc" id="' + p + 'C" hidden></div><div class="chips" id="' + p + 'Q"></div><div class="chips" id="' + p + 'T"></div>';
+  box.innerHTML = day ? '<span class="dtl"></span><div class="enr"><button type="button" class="dtb" id="' + p + 'D">' + ic('cal') + '<b></b></button><div class="chips" id="' + p + 'Q"></div></div><p class="enh" id="' + p + 'N"></p><div class="dtc" id="' + p + 'C" hidden></div>' : '<div class="dtr"><div class="dtd"><span class="dtl"></span><button type="button" class="dtb" id="' + p + 'D">' + ic('cal') + '<b></b></button></div><div><span class="dtl"></span><div class="dtt">' + tn('h', 'H') + '<span>:</span>' + tn('m', 'M') + '</div></div></div><div class="dtc" id="' + p + 'C" hidden></div><div class="chips" id="' + p + 'Q"></div><div class="chips" id="' + p + 'T"></div>';
   const put2 = (day, h, m) => { const o = new Date(get()), d = new Date(day ?? o); d.setHours(h ?? o.getHours(), m ?? o.getMinutes(), 0, 0); set(d.getTime()); };
   const step = (u, n) => { const d = new Date(get()); if (u === 'h') put2(null, (d.getHours() + n + 24) % 24); else { const m = d.getMinutes(); put2(null, null, ((n > 0 ? Math.floor(m / 5) + 1 : Math.ceil(m / 5) - 1) * 5 + 60) % 60); } };
   function show() {
-    const x = get(), d = new Date(x), n = Date.now(), sel = ymd(x), L = $$('.dtl', box); L[0].textContent = t('Data', 'Date'); L[1].textContent = t('Ora', 'Time');
+    const x = get(), d = new Date(x), n = Date.now(), sel = ymd(x), L = $$('.dtl', box); L[0].textContent = day ? t('Data e hyrjes', 'Date it came in') : t('Data', 'Date'); if (!day) L[1].textContent = t('Ora', 'Time');
     $('b', E('D')).textContent = longDate(x) + (d.getFullYear() !== new Date(n).getFullYear() ? ' ' + d.getFullYear() : ''); E('D').setAttribute('aria-expanded', !!mon);
-    for (const [e, v, l] of [[E('H'), d.getHours(), t('Ora', 'Hour')], [E('M'), d.getMinutes(), t('Minutat', 'Minutes')]]) { e.setAttribute('aria-label', l); if (typing !== e) e.value = p2(v); }
-    const Q = [[t('Sot', 'Today'), 0], [t('Nesër', 'Tomorrow'), 1]], mo = (8 - new Date(n).getDay()) % 7 || 7; if (mo > 1) Q.push([cap(WD[lang][1]), mo]); if (mo !== 3) Q.push([t('+3 ditë', '+3 days'), 3]);
+    if (!day) for (const [e, v, l] of [[E('H'), d.getHours(), t('Ora', 'Hour')], [E('M'), d.getMinutes(), t('Minutat', 'Minutes')]]) { e.setAttribute('aria-label', l); if (typing !== e) e.value = p2(v); }
+    const Q = [[t('Sot', 'Today'), 0], day ? [t('Dje', 'Yesterday'), -1] : [t('Nesër', 'Tomorrow'), 1]], mo = (8 - new Date(n).getDay()) % 7 || 7; if (day) ; else if (mo > 1) Q.push([cap(WD[lang][1]), mo]); if (!day && mo !== 3) Q.push([t('+3 ditë', '+3 days'), 3]);
     E('Q').innerHTML = Q.map(([l, k]) => '<button type="button" class="chip' + (ymd(sod(n, k)) === sel ? ' on' : '') + '" data-dd="' + sod(n, k) + '">' + l + '</button>').join('');
-    E('T').innerHTML = [9, 10, 12, 14, 16, 17].map(h => '<button type="button" class="chip' + (hm(x) === p2(h) + ':00' ? ' on' : '') + '" data-dh="' + h + '">' + p2(h) + ':00</button>').join('');
+    if (!day) E('T').innerHTML = [9, 10, 12, 14, 16, 17].map(h => '<button type="button" class="chip' + (hm(x) === p2(h) + ':00' ? ' on' : '') + '" data-dh="' + h + '">' + p2(h) + ':00</button>').join('');
     const c = E('C'); c.hidden = !mon; if (!mon) return;
     const f = new Date(mon), y = f.getFullYear(), m = f.getMonth(), s = -((f.getDay() + 6) % 7), N = Math.ceil((new Date(y, m + 1, 0).getDate() - s) / 7) * 7; let o = '';
     for (let i = 0; i < 7; i++) o += '<span>' + cap(WD[lang][(i + 1) % 7].replace(/^e /, '')).slice(0, 3) + '</span>';
-    for (let i = 0; i < N; i++) { const q = new Date(y, m, 1 + s + i), k = ymd(q.getTime()); o += '<button type="button" class="' + (k === sel ? 'on' : k === ymd(n) ? 'now' : q < sod(n) || q.getMonth() !== m ? 'dim' : '') + '" data-dd="' + q.getTime() + '" aria-label="' + esc(longDate(q.getTime())) + '">' + q.getDate() + '</button>'; }
+    for (let i = 0; i < N; i++) { const q = new Date(y, m, 1 + s + i), k = ymd(q.getTime()); o += '<button type="button" class="' + (k === sel ? 'on' : k === ymd(n) ? 'now' : (day ? q > n : q < sod(n)) || q.getMonth() !== m ? 'dim' : '') + '"' + (day && q > n ? ' disabled' : '') + ' data-dd="' + q.getTime() + '" aria-label="' + esc(longDate(q.getTime())) + '">' + q.getDate() + '</button>'; }
     c.innerHTML = '<div class="dch"><b>' + cap(MON[lang][m]) + ' ' + y + '</b><button type="button" class="round" data-mv="-1" aria-label="' + t('Muaji i kaluar', 'Previous month') + '">' + ic('up') + '</button><button type="button" class="round" data-mv="1" aria-label="' + t('Muaji tjetër', 'Next month') + '">' + ic('up') + '</button></div><div class="dcg">' + o + '</div>';
   }
   box.addEventListener('click', e => {
@@ -404,6 +404,15 @@ function tUI() {
   $('#tPick', tBox).hidden = !v; if (!v) return tDt.close();
   $('#tHint', tBox).textContent = whenTxt(x); $('#tHint', tBox).className = x < Date.now() ? 'bad' : ''; tDt.show();
 }
+// the day a job came in decides where it stands on the main list; today puts it on top
+const cameIn = () => ed?.cr ?? ed?.j.createdAt ?? Date.now();
+function enUI() {
+  jEn.show(); const c = ed && ed.cr != null, n = dayN(cameIn(), Date.now());
+  $('#enD').classList.toggle('ch', !!c); $('#enN').textContent = !c || $('#jStatus .on')?.dataset.k === 'out' || ($('#jHas').checked && fromIn($('#jDeadline').value) < Date.now()) ? '' : t('Pas ruajtjes del te “', 'After saving it is under “') + (n === 0 ? t('Shtuar sot', 'Added today') : n === -1 ? t('Shtuar dje', 'Added yesterday') : t('Më herët', 'Earlier')) + '”';
+}
+const jEn = dtMake($('#en'), 'en', cameIn, x => {
+  const o = ed.j.createdAt || Date.now(), s = ymd(x) === ymd(Date.now()); ed.cr = !ed.isNew && ymd(x) === ymd(o) ? null : ed.isNew && s ? null : s ? Date.now() : x; enUI();
+}, $('#form'), true);
 const read = () => ({ ...ed.j, client: $('#jClient').value.trim().replace(/\s+/g, ' '), phone: $('#jPhone').value.trim(), title: $('#jTitle').value.trim(), qty: $('#jQty').value.trim(), deadline: $('#jHas').checked ? fromIn($('#jDeadline').value) : null, notes: $('#jNotes').value.trim(), source: $('#jSource').value, status: segV('jStatus'), priority: segV('jPrio') });
 function intl(p) { let d = String(p || '').replace(/[^\d+]/g, ''); if (d.startsWith('00')) d = '+' + d.slice(2); else if (d.startsWith('0')) d = '+383' + d.slice(1); else if (d && !d.startsWith('+')) d = '+' + d; return d.length > 8 ? d.slice(1) : ''; }
 const phoneL = n => '<a href="https://wa.me/' + n + '" target="_blank" rel="noopener">WhatsApp</a><a href="viber://chat?number=%2B' + n + '">Viber</a><a href="tel:+' + n + '">' + t('Thirr', 'Call') + '</a>';
@@ -429,6 +438,7 @@ function save() {
   const c = findC(j.client); if (c) { j.client = c.name; if (j.phone && !c.phone) put('clients', { ...c, phone: j.phone }); }
   const nw = ed.isNew, old = S.jobs.get(j.id), n = Date.now();
   if (nw) { j.nr = Math.max(0, ...[...S.jobs.values()].map(x => x.nr || 0)) + 1; j.createdAt = n; }
+  if (ed.cr != null) j.createdAt = ed.cr;
   if (old?.status !== j.status) { j.outAt = j.status === 'out' ? n : null; if (j.status === 'ready') j.readyAt = n; if (j.status === 'wait') j.waitAt = n; }
   if (old?.deadline !== j.deadline) j.snooze = 0;
   put('jobs', j); closeL(); toast(nw ? t('Puna u ruajt', 'Job saved') : t('U ruajt', 'Saved'));
