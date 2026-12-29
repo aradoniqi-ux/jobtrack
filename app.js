@@ -27,7 +27,7 @@ const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const longDate = x => { const d = new Date(x); return cap(WD[lang][d.getDay()]) + ', ' + d.getDate() + ' ' + MON[lang][d.getMonth()]; };
 const shortDate = x => { const d = new Date(x); return d.getDate() + ' ' + MON[lang][d.getMonth()].slice(0, 3); };
 const dayName = x => { const n = dayN(x, Date.now()); return n === 0 ? t('Sot', 'Today') : n === 1 ? t('Nesër', 'Tomorrow') : n === -1 ? t('Dje', 'Yesterday') : n > 1 && n < 7 ? cap(WD[lang][new Date(x).getDay()]) : shortDate(x); };
-const IC = { up: 'M6 15l6-6 6 6', dn: 'M6 9l6 6 6-6', bolt: 'M13 3L5 14h6l-1 7 8-11h-6z', mail: 'M4 6h16v13H4zM4 7l8 6 8-6', home: 'M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z', jobs: 'M9 3h6v3H9zM7 4.5H5V21h14V4.5h-2M8.5 11h7M8.5 15h5', cal: 'M4 6h16v15H4zM4 10.5h16M8 3v5M16 3v5', cl: 'M12 11.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4.5 3.5-7 8-7s8 2.5 8 7', bell: 'M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4', set: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4', paste: 'M9 3h6v4H9zM7 5H5v16h14V5h-2M9 12h6M9 16h4', plus: 'M12 5v14M5 12h14', xl: 'M12 4v11M7.500 11l4.500 4.500 4.500-4.500M4 20h16', ok: 'M5 12.500l4.500 4.500L19 7.500', cloud: 'M7 18a4.500 4.500 0 0 1-.5-9A6 6 0 0 1 18 10a4 4 0 0 1 0 8z', srch: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4', l: 'M14 6l-6 6 6 6', r: 'M10 6l6 6-6 6', inn: 'M12 3v11M7.500 10l4.500 4.500 4.500-4.500M4 15v5h16v-5', out: 'M12 14.500V3.500M7.500 8 12 3.500 16.500 8M4 15v5h16v-5', clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2', box: 'M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8', x: 'M6 6l12 12M18 6 6 18', clip: 'M20 11l-8.500 8.500a5 5 0 0 1-7-7L13 4a3.300 3.300 0 0 1 4.700 4.700l-8.500 8.500a1.700 1.700 0 0 1-2.400-2.400L14 7.500' };
+const IC = { sort: 'M8 4v16M8 4L4.500 7.500M8 4l3.500 3.500M16 20V4M16 20l-3.500-3.500M16 20l3.500-3.500', up: 'M6 15l6-6 6 6', dn: 'M6 9l6 6 6-6', bolt: 'M13 3L5 14h6l-1 7 8-11h-6z', mail: 'M4 6h16v13H4zM4 7l8 6 8-6', home: 'M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z', jobs: 'M9 3h6v3H9zM7 4.5H5V21h14V4.5h-2M8.5 11h7M8.5 15h5', cal: 'M4 6h16v15H4zM4 10.5h16M8 3v5M16 3v5', cl: 'M12 11.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4.5 3.5-7 8-7s8 2.5 8 7', bell: 'M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4', set: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4', paste: 'M9 3h6v4H9zM7 5H5v16h14V5h-2M9 12h6M9 16h4', plus: 'M12 5v14M5 12h14', xl: 'M12 4v11M7.500 11l4.500 4.500 4.500-4.500M4 20h16', ok: 'M5 12.500l4.500 4.500L19 7.500', cloud: 'M7 18a4.500 4.500 0 0 1-.5-9A6 6 0 0 1 18 10a4 4 0 0 1 0 8z', srch: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4', l: 'M14 6l-6 6 6 6', r: 'M10 6l6 6-6 6', inn: 'M12 3v11M7.500 10l4.500 4.500 4.500-4.500M4 15v5h16v-5', out: 'M12 14.500V3.500M7.500 8 12 3.500 16.500 8M4 15v5h16v-5', clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2', box: 'M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8', x: 'M6 6l12 12M18 6 6 18', clip: 'M20 11l-8.500 8.500a5 5 0 0 1-7-7L13 4a3.300 3.300 0 0 1 4.700 4.700l-8.500 8.500a1.700 1.700 0 0 1-2.400-2.400L14 7.500' };
 const ic = n => '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="' + IC[n] + '"/></svg>';
 const tile = (n, c) => '<span class="tile ' + c + '">' + ic(n) + '</span>';
 const PAL = ['orange', 'blue', 'green', 'teal', 'purple', 'pink'];
@@ -142,15 +142,60 @@ const newB = () => '<button class="btn cta" data-a="new">' + ic('plus') + t('Pun
 /* the main list: every open job, with or without a deadline, by the day it was added */
 const hRow = j => {
   const o = j.status === 'out', lt = late(j), a = j.createdAt || 0, days = dayN(Date.now(), a), sub = [[j.client, j.qty].filter(Boolean).join(', '), !o && (days > 1 || (lt && days)) ? t('Shtuar ', 'Added ') + dm(a) + (isPhone() ? '' : t(', hapur ' + days + (days === 1 ? ' ditë' : ' ditë'), ', open ' + days + (days === 1 ? ' day' : ' days'))) : ''].filter(Boolean).join('. ');
-  return '<div class="hr' + (o ? ' dn' : lt ? ' lt' : '') + (urgent(j) ? ' ur' : '') + '" data-job="' + esc(j.id) + '" tabindex="0" role="button"><button class="hc" data-done="' + esc(j.id) + '" aria-label="' + esc((o ? t('Ktheje te të hapurat: ', 'Reopen: ') : t('Shëno si të kryer: ', 'Mark as done: ')) + j.title) + '"><i>' + ic('ok') + '</i></button><div class="tx">' + jT(j) + '<p>' + (urgent(j) ? urB() : '') + esc(sub) + '</p></div>' + (o || j.status === 'work' ? '' : '<span class="st ' + j.status + '">' + stn(j.status) + '</span>') + (o ? '<span class="when"><small>' + hm(j.outAt || j.updatedAt) + '</small></span>' : when(j)) + '</div>';
+  return '<div class="hr' + (o ? ' dn' : lt ? ' lt' : '') + (urgent(j) ? ' ur' : '') + '" data-job="' + esc(j.id) + '" tabindex="0" role="button"><button class="hc" data-done="' + esc(j.id) + '" aria-label="' + esc((o ? t('Ktheje te të hapurat: ', 'Reopen: ') : t('Shëno si të kryer: ', 'Mark as done: ')) + j.title) + '"><i>' + ic('ok') + '</i></button><div class="tx">' + jT(j) + '<p>' + (urgent(j) ? urB() : '') + esc(sub) + '</p></div>' + (o || j.status === 'work' ? '' : '<span class="st ' + j.status + '">' + stn(j.status) + '</span>') + (o ? '<span class="when"><small>' + hm(j.outAt || j.updatedAt) + '</small></span>' : when(j)) + (ui.sort && !o ? '<button class="gr" data-gr="' + esc(j.id) + '" aria-label="' + esc(t('Lëviz me shigjetat lart e poshtë: ', 'Move with the up and down arrows: ') + j.title) + '"><i></i></button>' : '') + '</div>';
 };
+/* arranging the main list by hand: j.ord is the place inside a day (higher is first), j.pin keeps a job on top */
+let drag = null;
+const inDay = j => j.pin ? 'pin' : late(j) ? 'late' : String(Math.min(2, Math.max(0, dayN(Date.now(), j.createdAt || 0))));
+const allowed = (j, g) => g === 'pin' || (late(j) ? g === 'late' : g === '0' || g === '1' || g === '2');
+/* ids is the new order of group g, with job id already in it */
+function place(id, g, ids) {
+  const j = S.jobs.get(id), now = Date.now(); if (!j || j.deleted || !allowed(j, g)) return draw();
+  const was = inDay(j), i = ids.indexOf(id), P = S.jobs.get(ids[i - 1]), X = S.jobs.get(ids[i + 1]), n = { ...j, pin: g === 'pin' }, olds = [j]; let days = null;
+  if (g === '0' || g === '1') { if (was !== g) days = +g; }
+  else if (g === '2' && ![P, X].some(q => q && dayN(q.createdAt || 0, j.createdAt || 0) === 0)) { const q = P || X; if (q) days = dayN(now, q.createdAt || 0); }
+  if (days != null) { const h = new Date(j.createdAt || now), d = new Date(sod(now, -days)); d.setHours(h.getHours(), h.getMinutes(), h.getSeconds()); n.createdAt = Math.min(now, d.getTime()); }
+  if (g === 'late') n.ord = null;
+  else {
+    const R = ids.filter(k => k !== id).map(k => S.jobs.get(k)).filter(Boolean), fine = R.every((r, k) => r.ord != null && (!k || r.ord < R[k - 1].ord));
+    if (fine && R.length) n.ord = P && X ? (P.ord + X.ord) / 2 : P ? P.ord - 1000 : Math.max(now, X.ord + 1000);
+    else if (!R.length) n.ord = now;
+    if ((!fine && R.length) || (P && X && (n.ord >= P.ord || n.ord <= X.ord))) ids.forEach((k, z) => { const o = now - z * 1000; if (k === id) n.ord = o; else { const r = S.jobs.get(k); if (r) { olds.push(r); put('jobs', { ...r, ord: o }); } } });
+  }
+  put('jobs', n);
+  if (was !== g || days != null) toast(j.title + ': ' + (g === 'pin' ? t('në krye', 'on top') : g === 'late' ? t('te “Me vonesë”', 'under “Overdue”') : longDate(n.createdAt)), () => olds.forEach(o => put('jobs', { ...S.jobs.get(o.id), pin: !!o.pin, ord: o.ord ?? null, createdAt: o.createdAt })));
+}
+function dragStart(row, e) {
+  const id = row.dataset.job, y0 = row.getBoundingClientRect().top, dy = drag.y - y0, M = $('#main'); drag.on = true; drag.id = id; document.body.classList.add('dragall');
+  if (!ui.sort) { $('#hList').outerHTML = homeList(); row = $('#hList [data-job="' + CSS.escape(id) + '"]'); M.scrollTop += row.getBoundingClientRect().top - y0; }
+  const b = row.getBoundingClientRect(), c = row.cloneNode(true); c.classList.add('lift'); c.style.cssText = 'left:' + b.left + 'px;width:' + b.width + 'px;height:' + b.height + 'px;top:' + (e.clientY - dy) + 'px'; document.body.append(c);
+  row.classList.add('hole'); row.style.height = b.height + 'px'; Object.assign(drag, { row, c, dy, from: row.closest('section').dataset.g, was: rowIds(row.closest('section')).join() }); dragMove(e.clientY); loop();
+}
+const rowIds = s => $$('.hr', s).map(r => r.dataset.job);
+function dragMove(y) {
+  const d = drag, j = S.jobs.get(d.id), m = y - d.dy + d.row.offsetHeight / 2; d.y = y; d.c.style.top = y - d.dy + 'px'; if (!j) return;
+  let best = null, bd = 1e9; for (const s of $$('#hList section[data-g]')) { if (!allowed(j, s.dataset.g)) continue; const r = s.getBoundingClientRect(), q = m < r.top ? r.top - m : m > r.bottom ? m - r.bottom : 0; if (q < bd) { bd = q; best = s; } }
+  if (!best) return; const box = $('.hl', best), R = $$('.hr:not(.hole)', box), nx = R.find(r => { const q = r.getBoundingClientRect(); return m < q.top + q.height / 2; }) || null;
+  if (d.row.parentNode !== box || (d.row.nextElementSibling !== nx && !(nx === null && d.row === $$('.hr', box).at(-1)))) { const old = d.row.parentNode; box.insertBefore(d.row, nx); if (!$('.hr', old) && !$('.hz', old)) old.insertAdjacentHTML('beforeend', '<p class="hz">' + t('Lëshoje këtu', 'Drop it here') + '</p>'); $$('#hList .hl').forEach(h => h.classList.toggle('hot', h === box)); }
+  else if (!box.classList.contains('hot')) box.classList.add('hot');
+}
+function loop() {
+  if (!drag?.on) return; const M = $('#main'), r = M.getBoundingClientRect(), lo = r.top + 115, hi = Math.min(r.bottom, innerHeight) - (isPhone() ? 130 : 60), v = drag.y < lo ? (drag.y - lo) / 6 : drag.y > hi ? (drag.y - hi) / 6 : 0;
+  if (v) { M.scrollTop += Math.max(-16, Math.min(16, v)); dragMove(drag.y); } requestAnimationFrame(loop);
+}
+function dragEnd(ok) {
+  const d = drag; drag = null; if (!d?.on) return; document.body.classList.remove('dragall'); d.c.remove();
+  const s = d.row.closest('section'), ids = s && rowIds(s); dragSkip = true; setTimeout(() => { dragSkip = false; }, 60);
+  if (ok && s && (s.dataset.g !== d.from || ids.join() !== d.was)) place(d.id, s.dataset.g, ids); draw();
+}
+let dragSkip = false;
 const dm = x => { const d = new Date(x); return d.getDate() + ' ' + MON[lang][d.getMonth()]; };
 function homeList() {
-  const now = Date.now(), O = open(), byNew = (a, b) => (b.priority === 'urgent') - (a.priority === 'urgent') || (b.createdAt || 0) - (a.createdAt || 0), day = n => O.filter(j => !late(j) && (n < 2 ? Math.max(0, dayN(now, j.createdAt || 0)) === n : dayN(now, j.createdAt || 0) > 1)).sort(byNew);
+  const now = Date.now(), O = open(), own = (a, b) => (a.ord == null ? 0 : 1) - (b.ord == null ? 0 : 1) || (b.ord || 0) - (a.ord || 0), byNew = (a, b) => own(a, b) || (b.priority === 'urgent') - (a.priority === 'urgent') || (b.createdAt || 0) - (a.createdAt || 0), day = n => O.filter(j => !j.pin && !late(j) && (n < 2 ? Math.max(0, dayN(now, j.createdAt || 0)) === n : dayN(now, j.createdAt || 0) > 1)).sort(byNew);
   const old = day(2), od = old.map(j => j.createdAt || now), lo = Math.min(...od), hi = Math.max(...od), dn = live('jobs').filter(j => j.status === 'out' && j.outAt && dayN(j.outAt, now) === 0).sort((a, b) => b.outAt - a.outAt);
-  const G = [[t('Me vonesë', 'Overdue'), '', O.filter(late).sort((a, b) => a.deadline - b.deadline), 'bad'], [t('Shtuar sot', 'Added today'), longDate(now), day(0)], [t('Shtuar dje', 'Added yesterday'), longDate(sod(now, -1)), day(1)], [t('Më herët', 'Earlier'), !old.length ? '' : dayN(lo, hi) === 0 ? dm(lo) : (new Date(lo).getMonth() === new Date(hi).getMonth() ? new Date(lo).getDate() : dm(lo)) + t(' deri ', ' to ') + dm(hi), old], [t('Kryer sot', 'Done today'), longDate(now), dn, 'okc']];
-  return '<div id="hList"><div class="hh"><h2>' + (O.length ? O.length + t(O.length === 1 ? ' punë e hapur' : ' punë të hapura', O.length === 1 ? ' open job' : ' open jobs') : t('Asnjë punë e hapur', 'No open jobs')) + '</h2>' + (dn.length ? '<span class="okc">' + dn.length + t(' kryer sot', ' done today') + '</span>' : '') + '</div>' +
-    G.map(([n, d, J, c]) => J.length ? '<section><h3 class="' + (c || '') + '">' + n + (d ? '<span>' + d + '</span>' : '') + '<em>' + J.length + '</em></h3><div class="card hl">' + J.map(hRow).join('') + '</div></section>' : '').join('') +
+  const zones = ui.sort || drag?.on, G = [[t('Në krye', 'On top'), t('Qëndron lart derisa ta kryesh', 'Stays here until it is done'), O.filter(j => j.pin).sort(own), '', 'pin'], [t('Me vonesë', 'Overdue'), '', O.filter(j => !j.pin && late(j)).sort((a, b) => a.deadline - b.deadline), 'bad', 'late'], [t('Shtuar sot', 'Added today'), longDate(now), day(0), '', '0'], [t('Shtuar dje', 'Added yesterday'), longDate(sod(now, -1)), day(1), '', '1'], [t('Më herët', 'Earlier'), !old.length ? '' : dayN(lo, hi) === 0 ? dm(lo) : (new Date(lo).getMonth() === new Date(hi).getMonth() ? new Date(lo).getDate() : dm(lo)) + t(' deri ', ' to ') + dm(hi), old, '', '2'], [t('Kryer sot', 'Done today'), longDate(now), dn, 'okc', 'out']];
+  return '<div id="hList"' + (ui.sort ? ' class="sorting"' : '') + '><div class="hh"><h2>' + (ui.sort ? t('Rendit punët', 'Arrange jobs') : O.length ? O.length + t(O.length === 1 ? ' punë e hapur' : ' punë të hapura', O.length === 1 ? ' open job' : ' open jobs') : t('Asnjë punë e hapur', 'No open jobs')) + '</h2>' + (dn.length && !ui.sort ? '<span class="okc">' + dn.length + t(' kryer sot', ' done today') + '</span>' : '') + (ui.sort ? '<button class="btn cta" data-a="sort">' + t('U krye', 'Finished') + '</button>' : O.length ? '<button class="btn" data-a="sort">' + ic('sort') + t('Rendit', 'Arrange') + '</button>' : '') + '</div>' +
+    G.map(([n, d, J, c, g]) => J.length || (zones && (g === 'pin' || g === '0' || g === '1')) ? '<section data-g="' + g + '"><h3 class="' + (c || '') + '">' + n + (d ? '<span>' + d + '</span>' : '') + '<em>' + (J.length || '') + '</em></h3><div class="card hl">' + (J.length ? J.map(hRow).join('') : '<p class="hz">' + t('Lëshoje këtu', 'Drop it here') + '</p>') + '</div></section>' : '').join('') +
     (O.length || dn.length ? '' : '<div class="card">' + empty(t('Shkruaj punën e parë lart, ose ngjit një mesazh.', 'Write the first job above, or paste a message.')) + '</div>') + '</div>';
 }
 function homeSide() {
@@ -266,13 +311,14 @@ const VIEW = { home, jobs: jobsV, calendar: calV, clients: clientsV, todo: todoV
 let dq;
 function draw() { if (dq) return; dq = requestAnimationFrame(() => { dq = 0; render(); }); }
 function render() {
+  if (drag?.on) return;
   const td = live('todos').filter(x => !x.done).length, op = open().length, box = $('#view'), A = document.activeElement;
   $('#nJobs').textContent = op || ''; $('#nTodo').textContent = td || ''; document.title = 'JobTrack' + (op ? ' (' + op + ')' : '');
   // while something is being typed or dragged in the view, wait
   if (box.contains(A) && /INPUT|TEXTAREA|SELECT/.test(A.tagName) && !ui.anim) { if (ui.v === 'todo') { const d = document.createElement('div'); d.innerHTML = todoV(); $('#tList').replaceWith($('#tList', d)); } if (ui.v === 'home') { const d = document.createElement('div'); d.innerHTML = homeList() + homeSide(); $('#hList').replaceWith($('#hList', d)); $('#hSide').replaceWith($('#hSide', d)); } return; }
   if ($('.dragging')) return;
   if (ui.v === 'prefs' && !ui.anim) return;
-  const keep = ['.board'].map(s => [s, $(s, box)?.scrollLeft || 0]), fk = box.contains(A) ? ['done', 'next', 'job', 'day', 'client', 'filter', 'per', 'cal', 'week', 'f', 'jm', 'tick', 'a'].find(k => A.dataset[k] != null) : null, foc = fk ? '[data-' + fk + '="' + CSS.escape(A.dataset[fk]) + '"]' : '';
+  const keep = ['.board'].map(s => [s, $(s, box)?.scrollLeft || 0]), fk = box.contains(A) ? ['gr', 'done', 'next', 'job', 'day', 'client', 'filter', 'per', 'cal', 'week', 'f', 'jm', 'tick', 'a'].find(k => A.dataset[k] != null) : null, foc = fk ? '[data-' + fk + '="' + CSS.escape(A.dataset[fk]) + '"]' : '';
   box.className = ui.anim ? 'enter' : ''; ui.anim = false; box.innerHTML = VIEW[ui.v]();
   if (ui.v === 'prefs') permUI(); if (ui.v === 'todo') tMount(A);
   for (const [s, x] of keep) if (x && $(s, box)) $(s, box).scrollLeft = x;
@@ -283,7 +329,7 @@ function route() {
   if (h.startsWith('lidh=')) return pair(h.slice(5));
   if (h === 'new') { history.replaceState(null, '', '#home'); setTimeout(() => edit(null), 300); return route(); }
   if (h === 'share') { history.replaceState(null, '', '#home'); shared(); return route(); }
-  ui.v = VIEW[h] ? h : 'home'; ui.anim = true;
+  ui.v = VIEW[h] ? h : 'home'; ui.anim = true; ui.sort = false;
   if (ui.v !== 'jobs' && ui.v !== 'clients' && ui.q) { ui.q = ''; $('#q').value = ''; }
   $$('[data-v]').forEach(a => { const o = a.dataset.v === ui.v; a.classList.toggle('on', o); o ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
   document.body.dataset.v = ui.v; $('#title').textContent = ui.v === 'home' && isPhone() ? t('Sot', 'Today') : t(...VT[ui.v]);
@@ -438,7 +484,7 @@ function save() {
   const c = findC(j.client); if (c) { j.client = c.name; if (j.phone && !c.phone) put('clients', { ...c, phone: j.phone }); }
   const nw = ed.isNew, old = S.jobs.get(j.id), n = Date.now();
   if (nw) { j.nr = Math.max(0, ...[...S.jobs.values()].map(x => x.nr || 0)) + 1; j.createdAt = n; }
-  if (ed.cr != null) j.createdAt = ed.cr;
+  if (ed.cr != null) { j.createdAt = ed.cr; j.ord = null; }
   if (old?.status !== j.status) { j.outAt = j.status === 'out' ? n : null; if (j.status === 'ready') j.readyAt = n; if (j.status === 'wait') j.waitAt = n; }
   if (old?.deadline !== j.deadline) j.snooze = 0;
   put('jobs', j); closeL(); toast(nw ? t('Puna u ruajt', 'Job saved') : t('U ruajt', 'Saved'));
@@ -627,6 +673,7 @@ async function qr() { if (!window.qrcode) await script('qrcode.js'); const q = q
 
 /* ===== events ===== */
 const ACT = {
+  sort: () => { ui.sort = !ui.sort; draw(); },
   async mail() { const b = $('[data-a=mail]'); b.disabled = true; try { await doSync(); await call({ action: 'mail' }); toast(t('Emaili u dërgua', 'Email sent')); } catch (e) { toast(t('Emaili nuk u dërgua', 'The email was not sent') + (['net', 'offline'].includes(e.message) ? '' : ': ' + e.message)); } b.disabled = false; },
   xl: () => xlSheet(), paste: () => pasteBox(), find: () => { location.hash = 'jobs'; setTimeout(() => $('#q').focus(), 60); }, new: () => edit(null), newclient: () => clientSheet('', true), sync: () => queueSync(0), qr: () => qr().catch(() => toast(t('Kodi nuk u shfaq', 'The code did not show'))), testrem: () => alertC('JobTrack', t('Kujtesat punojnë.', 'Reminders work.'), 'bell', 'green', [], 'test'), perm, demo,
   undemo: () => { for (const c of COL) live(c).filter(x => x.demo).forEach(x => del(c, x)); toast(t('Shembujt u hoqën', 'Examples removed')); route(); },
@@ -635,7 +682,8 @@ const ACT = {
   backup: () => saveFile('JobTrack ' + ymd(Date.now()) + '.json', new Blob([JSON.stringify({ app: 'JobTrack', jobs: live('jobs'), clients: live('clients'), todos: live('todos'), set: S.set })], { type: 'application/json' }))
 };
 document.addEventListener('click', e => {
-  const x = e.target, g = k => { const b = x.closest('[data-' + k + ']'); return b ? b.dataset[k] : null; }; let v;
+  if (dragSkip) return; const x = e.target, g = k => { const b = x.closest('[data-' + k + ']'); return b ? b.dataset[k] : null; }; let v;
+  if (ui.sort && x.closest('#hList .hr')) return;
   if ((v = g('m')) != null && onMod) return onMod(v);
   if ((v = g('next'))) {
     const r = x.closest('.job'), s = NEXT[S.jobs.get(v)?.status], inM = !!r?.closest('#modal'); if (!s) return;
@@ -681,6 +729,23 @@ document.addEventListener('keydown', e => {
   if (k === '/') { e.preventDefault(); $('#q').focus(); } else if (k.toLowerCase() === 'n') { e.preventDefault(); edit(null); }
 });
 document.addEventListener('paste', e => { if (layer || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)) return; const x = e.clipboardData?.getData('text')?.trim(); if (x?.length > 3) { e.preventDefault(); pasteBox(x); } });
+/* main list: the dots on the phone, the whole row with a mouse */
+document.addEventListener('pointerdown', e => {
+  if (drag || e.button || ui.v !== 'home') return; const row = e.target.closest?.('#hList .hr:not(.dn)'), gr = e.target.closest?.('.gr'); if (!row || e.target.closest('.hc') || (e.pointerType !== 'mouse' && !gr)) return;
+  drag = { y: e.clientY, x: e.clientX, y0: e.clientY, pid: e.pointerId, src: row, on: false }; if (gr) e.preventDefault();
+});
+document.addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.pid) return; if (!drag.on) { if (Math.abs(e.clientY - drag.y0) < 6) return; if (!drag.src.isConnected) { drag = null; return; } getSelection()?.removeAllRanges(); dragStart(drag.src, e); return; } e.preventDefault(); dragMove(e.clientY);
+});
+document.addEventListener('pointerup', e => { if (drag && e.pointerId === drag.pid) dragEnd(true); });
+document.addEventListener('pointercancel', e => { if (drag && e.pointerId === drag.pid) dragEnd(false); }); addEventListener('blur', () => dragEnd(false));
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && drag?.on) { e.stopImmediatePropagation(); return dragEnd(false); }
+  const g = e.target.dataset?.gr; if (!g || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return; e.preventDefault();
+  const j = S.jobs.get(g), up = e.key === 'ArrowUp', G = $$('#hList section[data-g]').filter(s => allowed(j, s.dataset.g)), k = G.findIndex(s => s.dataset.g === inDay(j)), ids = rowIds(G[k]), i = ids.indexOf(g), to = i + (up ? -1 : 1);
+  if (to >= 0 && to < ids.length && G[k].dataset.g !== 'late') { ids.splice(i, 1); ids.splice(to, 0, g); place(g, G[k].dataset.g, ids); }
+  else { const s = G[k + (up ? -1 : 1)]; if (!s) return; const n = rowIds(s); up ? n.push(g) : n.unshift(g); place(g, s.dataset.g, n); }
+}, true);
 /* drag to another day or column */
 let dg = null;
 document.addEventListener('dragstart', e => { const r = e.target.closest?.('[data-job]'); if (!r) return; dg = r.dataset.job; e.dataTransfer.setData('text/plain', dg); e.dataTransfer.effectAllowed = 'move'; setTimeout(() => r.classList.add('dragging')); });
