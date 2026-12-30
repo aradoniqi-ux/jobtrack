@@ -150,7 +150,7 @@ const inDay = j => j.pin ? 'pin' : late(j) ? 'late' : String(Math.min(2, Math.ma
 const allowed = (j, g) => g === 'pin' || (late(j) ? g === 'late' : g === '0' || g === '1' || g === '2');
 /* ids is the new order of group g, with job id already in it */
 function place(id, g, ids) {
-  const j = S.jobs.get(id), now = Date.now(); if (!j || j.deleted || !allowed(j, g)) return draw();
+  const j = S.jobs.get(id), now = Date.now(); if (!j || j.deleted || !allowed(j, g)) return draw(); ui.flip ||= snap();
   const was = inDay(j), i = ids.indexOf(id), P = S.jobs.get(ids[i - 1]), X = S.jobs.get(ids[i + 1]), n = { ...j, pin: g === 'pin' }, olds = [j]; let days = null;
   if (g === '0' || g === '1') { if (was !== g) days = +g; }
   else if (g === '2' && ![P, X].some(q => q && dayN(q.createdAt || 0, j.createdAt || 0) === 0)) { const q = P || X; if (q) days = dayN(now, q.createdAt || 0); }
@@ -163,30 +163,57 @@ function place(id, g, ids) {
     if ((!fine && R.length) || (P && X && (n.ord >= P.ord || n.ord <= X.ord))) ids.forEach((k, z) => { const o = now - z * 1000; if (k === id) n.ord = o; else { const r = S.jobs.get(k); if (r) { olds.push(r); put('jobs', { ...r, ord: o }); } } });
   }
   put('jobs', n);
-  if (was !== g || days != null) toast(j.title + ': ' + (g === 'pin' ? t('në krye', 'on top') : g === 'late' ? t('te “Me vonesë”', 'under “Overdue”') : longDate(n.createdAt)), () => olds.forEach(o => put('jobs', { ...S.jobs.get(o.id), pin: !!o.pin, ord: o.ord ?? null, createdAt: o.createdAt })));
+  if (was !== g || days != null) toast(j.title + ': ' + (g === 'pin' ? t('në krye', 'on top') : g === 'late' ? t('te “Me vonesë”', 'under “Overdue”') : longDate(n.createdAt)), () => { ui.flip = snap(); olds.forEach(o => put('jobs', { ...S.jobs.get(o.id), pin: !!o.pin, ord: o.ord ?? null, createdAt: o.createdAt })); });
 }
+/* movement: remember where everything stood, change the list, then let everything slide from the old place to the new one */
+let slides = [];
+const EZ = 'cubic-bezier(.22,1.18,.36,1)', secY = () => [...$$('#hList section[data-g]'), ...(isPhone() && $('#hSide') ? [$('#hSide')] : [])], secK = s => 's' + (s.dataset.g || 'side');
+function snap(anchor) {
+  if (calm.matches || ui.v !== 'home' || !$('#hList')) return null; const m = new Map(); m.anchor = anchor;
+  for (const s of secY()) { m.set(secK(s), { y: s.getBoundingClientRect().top, h: $('.hl', s)?.getBoundingClientRect().height }); for (const r of $$('.hr', s)) m.set('r' + r.dataset.job, { y: r.getBoundingClientRect().top, g: s.dataset.g }); }
+  return m;
+}
+function slide(m) {
+  slides.forEach(x => x.cancel()); slides = []; if (!m) return; const go = [], o = { duration: 280, easing: EZ };
+  if (m.anchor) { const r = $('#hList [data-job="' + CSS.escape(m.anchor) + '"]'), w = m.get('r' + m.anchor); if (r && w) $('#main').scrollTop += r.getBoundingClientRect().top - w.y; }
+  for (const s of secY()) {
+    const w = m.get(secK(s)), y = s.getBoundingClientRect().top, d = w ? w.y - y : 0, c = $('.hl', s);
+    if (!w) { go.push([s, [{ opacity: 0 }, { opacity: 1 }]]); continue; } if (Math.abs(d) > .5) go.push([s, [{ transform: 'translateY(' + d + 'px)' }, { transform: 'none' }]]);
+    if (c && w.h) { const h = c.offsetHeight; if (Math.abs(w.h - h) > 1) go.push([c, [{ height: w.h + 'px', marginBottom: h - w.h + 'px' }, { height: h + 'px', marginBottom: 0 }], { duration: 240, easing: 'cubic-bezier(.3,.7,.3,1)' }]); }
+    for (const r of $$('.hr:not(.hole)', s)) { const q = m.get('r' + r.dataset.job); if (!q) continue; if (q.g !== s.dataset.g) { go.push([r, [{ opacity: 0, transform: 'scale(.96)' }, { opacity: 1, transform: 'none' }]]); continue; } const e = q.y - r.getBoundingClientRect().top - d; if (Math.abs(e) > .5) go.push([r, [{ transform: 'translateY(' + e + 'px)' }, { transform: 'none' }]]); }
+  }
+  slides = go.map(([el, k, p]) => el.animate(k, p || o));
+}
+// where a thing will stand once it stops sliding, so a moving job never confuses the choice of place
+const offY = el => { let y = 0; for (; el; el = el.offsetParent) y += el.offsetTop; return y; }, restY = el => $('#hList').getBoundingClientRect().top + offY(el) - offY($('#hList'));
 function dragStart(row, e) {
   const id = row.dataset.job, y0 = row.getBoundingClientRect().top, dy = drag.y - y0, M = $('#main'); drag.on = true; drag.id = id; document.body.classList.add('dragall');
-  if (!ui.sort) { $('#hList').outerHTML = homeList(); row = $('#hList [data-job="' + CSS.escape(id) + '"]'); M.scrollTop += row.getBoundingClientRect().top - y0; }
-  const b = row.getBoundingClientRect(), c = row.cloneNode(true); c.classList.add('lift'); c.style.cssText = 'left:' + b.left + 'px;width:' + b.width + 'px;height:' + b.height + 'px;top:' + (e.clientY - dy) + 'px'; document.body.append(c);
-  row.classList.add('hole'); row.style.height = b.height + 'px'; Object.assign(drag, { row, c, dy, from: row.closest('section').dataset.g, was: rowIds(row.closest('section')).join() }); dragMove(e.clientY); loop();
+  const F = snap(); if (!ui.sort) { $('#hList').outerHTML = homeList(); row = $('#hList [data-job="' + CSS.escape(id) + '"]'); M.scrollTop += row.getBoundingClientRect().top - y0; }
+  const b = row.getBoundingClientRect(), c = row.cloneNode(true); c.classList.add('lift'); c.style.cssText = 'left:' + b.left + 'px;width:' + b.width + 'px;height:' + b.height + 'px;top:' + (e.clientY - dy) + 'px'; document.body.append(c); if (!calm.matches) c.animate([{ rotate: '0deg', scale: 1 }, { rotate: '-1deg', scale: 1.02 }], { duration: 180, easing: 'ease-out' });
+  drag.box0 = row.parentNode; drag.next0 = row.nextElementSibling; row.classList.add('hole'); row.style.height = b.height + 'px'; Object.assign(drag, { row, c, dy, from: row.closest('section').dataset.g, was: rowIds(row.closest('section')).join() }); if (!ui.sort) slide(F); dragMove(e.clientY); loop();
 }
 const rowIds = s => $$('.hr', s).map(r => r.dataset.job);
 function dragMove(y) {
   const d = drag, j = S.jobs.get(d.id), m = y - d.dy + d.row.offsetHeight / 2; d.y = y; d.c.style.top = y - d.dy + 'px'; if (!j) return;
-  let best = null, bd = 1e9; for (const s of $$('#hList section[data-g]')) { if (!allowed(j, s.dataset.g)) continue; const r = s.getBoundingClientRect(), q = m < r.top ? r.top - m : m > r.bottom ? m - r.bottom : 0; if (q < bd) { bd = q; best = s; } }
-  if (!best) return; const box = $('.hl', best), R = $$('.hr:not(.hole)', box), nx = R.find(r => { const q = r.getBoundingClientRect(); return m < q.top + q.height / 2; }) || null;
-  if (d.row.parentNode !== box || (d.row.nextElementSibling !== nx && !(nx === null && d.row === $$('.hr', box).at(-1)))) { const old = d.row.parentNode; box.insertBefore(d.row, nx); if (!$('.hr', old) && !$('.hz', old)) old.insertAdjacentHTML('beforeend', '<p class="hz">' + t('Lëshoje këtu', 'Drop it here') + '</p>'); $$('#hList .hl').forEach(h => h.classList.toggle('hot', h === box)); }
+  let best = null, bd = 1e9; for (const s of $$('#hList section[data-g]')) { if (!allowed(j, s.dataset.g)) continue; const y0 = restY(s), y1 = y0 + s.offsetHeight, q = m < y0 ? y0 - m : m > y1 ? m - y1 : 0; if (q < bd) { bd = q; best = s; } }
+  if (!best) return; const box = $('.hl', best), R = $$('.hr:not(.hole)', box), nx = R.find(r => m < restY(r) + r.offsetHeight / 2) || null;
+  if (d.row.parentNode !== box || (d.row.nextElementSibling !== nx && !(nx === null && d.row === $$('.hr', box).at(-1)))) { const old = d.row.parentNode, F = snap(); box.insertBefore(d.row, nx); if (!$('.hr', old) && !$('.hz', old)) old.insertAdjacentHTML('beforeend', '<p class="hz">' + t('Lëshoje këtu', 'Drop it here') + '</p>'); $$('#hList .hl').forEach(h => h.classList.toggle('hot', h === box)); slide(F); }
   else if (!box.classList.contains('hot')) box.classList.add('hot');
 }
 function loop() {
-  if (!drag?.on) return; const M = $('#main'), r = M.getBoundingClientRect(), lo = r.top + 115, hi = Math.min(r.bottom, innerHeight) - (isPhone() ? 130 : 60), v = drag.y < lo ? (drag.y - lo) / 6 : drag.y > hi ? (drag.y - hi) / 6 : 0;
+  if (!drag?.on || drag.end) return; const M = $('#main'), r = M.getBoundingClientRect(), lo = r.top + 115, hi = Math.min(r.bottom, innerHeight) - (isPhone() ? 130 : 60), v = drag.y < lo ? (drag.y - lo) / 6 : drag.y > hi ? (drag.y - hi) / 6 : 0;
   if (v) { M.scrollTop += Math.max(-16, Math.min(16, v)); dragMove(drag.y); } requestAnimationFrame(loop);
 }
 function dragEnd(ok) {
-  const d = drag; drag = null; if (!d?.on) return; document.body.classList.remove('dragall'); d.c.remove();
-  const s = d.row.closest('section'), ids = s && rowIds(s); dragSkip = true; setTimeout(() => { dragSkip = false; }, 60);
-  if (ok && s && (s.dataset.g !== d.from || ids.join() !== d.was)) place(d.id, s.dataset.g, ids); draw();
+  const d = drag; if (!d?.on) { drag = null; return; } if (d.end) return; d.end = true; dragSkip = true; setTimeout(() => { dragSkip = false; }, 60); document.body.classList.remove('dragall');
+  if (!ok) { const F = snap(); d.box0.insertBefore(d.row, d.next0); slide(F); }
+  const fin = () => {
+    const s = d.row.closest('section'), ids = s && rowIds(s); ui.flip = snap(d.id); drag = null; d.c.remove();
+    if (ok && s && (s.dataset.g !== d.from || ids.join() !== d.was)) place(d.id, s.dataset.g, ids); draw();
+  };
+  if (calm.matches || !d.row.isConnected) return fin();
+  // the job glides from the hand into its place
+  const x = d.c.animate([{ top: d.c.style.top }, { top: restY(d.row) + 'px', rotate: '0deg', scale: 1, boxShadow: '0 0 0 #0000' }], { duration: 170, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' }); let once = false; const f = () => { if (!once) { once = true; fin(); } }; x.onfinish = f; setTimeout(f, 260);
 }
 let dragSkip = false;
 const dm = x => { const d = new Date(x); return d.getDate() + ' ' + MON[lang][d.getMonth()]; };
@@ -315,7 +342,7 @@ function render() {
   const td = live('todos').filter(x => !x.done).length, op = open().length, box = $('#view'), A = document.activeElement;
   $('#nJobs').textContent = op || ''; $('#nTodo').textContent = td || ''; document.title = 'JobTrack' + (op ? ' (' + op + ')' : '');
   // while something is being typed or dragged in the view, wait
-  if (box.contains(A) && /INPUT|TEXTAREA|SELECT/.test(A.tagName) && !ui.anim) { if (ui.v === 'todo') { const d = document.createElement('div'); d.innerHTML = todoV(); $('#tList').replaceWith($('#tList', d)); } if (ui.v === 'home') { const d = document.createElement('div'); d.innerHTML = homeList() + homeSide(); $('#hList').replaceWith($('#hList', d)); $('#hSide').replaceWith($('#hSide', d)); } return; }
+  if (box.contains(A) && /INPUT|TEXTAREA|SELECT/.test(A.tagName) && !ui.anim) { if (ui.v === 'todo') { const d = document.createElement('div'); d.innerHTML = todoV(); $('#tList').replaceWith($('#tList', d)); } if (ui.v === 'home') { const d = document.createElement('div'); d.innerHTML = homeList() + homeSide(); $('#hList').replaceWith($('#hList', d)); $('#hSide').replaceWith($('#hSide', d)); if (ui.flip) { slide(ui.flip); ui.flip = null; } } return; }
   if ($('.dragging')) return;
   if (ui.v === 'prefs' && !ui.anim) return;
   const keep = ['.board'].map(s => [s, $(s, box)?.scrollLeft || 0]), fk = box.contains(A) ? ['gr', 'done', 'next', 'job', 'day', 'client', 'filter', 'per', 'cal', 'week', 'f', 'jm', 'tick', 'a'].find(k => A.dataset[k] != null) : null, foc = fk ? '[data-' + fk + '="' + CSS.escape(A.dataset[fk]) + '"]' : '';
@@ -323,6 +350,7 @@ function render() {
   if (ui.v === 'prefs') permUI(); if (ui.v === 'todo') tMount(A);
   for (const [s, x] of keep) if (x && $(s, box)) $(s, box).scrollLeft = x;
   if (foc) $(foc, box)?.focus({ preventScroll: true });
+  if (ui.flip) { if (ui.v === 'home') slide(ui.flip); ui.flip = null; }
 }
 function route() {
   const h = location.hash.slice(1);
@@ -735,7 +763,7 @@ document.addEventListener('pointerdown', e => {
   drag = { y: e.clientY, x: e.clientX, y0: e.clientY, pid: e.pointerId, src: row, on: false }; if (gr) e.preventDefault();
 });
 document.addEventListener('pointermove', e => {
-  if (!drag || e.pointerId !== drag.pid) return; if (!drag.on) { if (Math.abs(e.clientY - drag.y0) < 6) return; if (!drag.src.isConnected) { drag = null; return; } getSelection()?.removeAllRanges(); dragStart(drag.src, e); return; } e.preventDefault(); dragMove(e.clientY);
+  if (!drag || drag.end || e.pointerId !== drag.pid) return; if (!drag.on) { if (Math.abs(e.clientY - drag.y0) < 6) return; if (!drag.src.isConnected) { drag = null; return; } getSelection()?.removeAllRanges(); dragStart(drag.src, e); return; } e.preventDefault(); dragMove(e.clientY);
 });
 document.addEventListener('pointerup', e => { if (drag && e.pointerId === drag.pid) dragEnd(true); });
 document.addEventListener('pointercancel', e => { if (drag && e.pointerId === drag.pid) dragEnd(false); }); addEventListener('blur', () => dragEnd(false));
